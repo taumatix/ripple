@@ -4,8 +4,8 @@ Ordered by how much each entry limits real deployments. The top is next.
 
 
 Platforms (code hosts). The goal is the whole list Renovate supports, each behind the one `Platform`
-interface, each with the same end-to-end test (a push or release event leads to exactly one PR in
-exactly the importing repos, and zero API calls for the rest). Every platform entry starts by
+interface, each with the same test: a push or release event leads to exactly one PR in
+exactly the importing repos, and zero API calls for the rest. Every platform entry starts by
 fetching and vendoring that platform's own documentation (webhook events and signatures, PR API,
 auth model, rate limits); the notes below are what I expect, **unverified** until then.
 

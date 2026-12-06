@@ -16,12 +16,12 @@ dependency. ripple inverts that:
   nothing; a release for one importer costs one clone, not a scan of the org.
 - Optionally (`RIPPLE_OSV=true`) security advisories from [OSV](https://osv.dev) become PRs for the fixed
   version that skip the cooldown: [docs/osv.md](docs/osv.md).
-- Result: far fewer API calls and rate-limit pressure, and a PR as soon as the cooldown allows,
-  not at the next scheduled run.
+- The result is fewer API calls, less rate-limit pressure, and a PR as soon as the cooldown allows
+  instead of at the next scheduled run.
 
-**Simplicity is a design goal.** Renovate's power comes from layered presets, `packageRules` and
-precedence. ripple deliberately has none of that in v0.1: one small file (`.ripple.yaml`) per repo, no inherited
-defaults, no rule ordering. A file means what it says and nothing else. Presets and org defaults are
+Renovate gets its flexibility from layered presets, `packageRules` and precedence. ripple has none
+of that: one small file (`.ripple.yaml`) per repo, no inherited defaults, no rule ordering, so a file
+means what it says. Presets and org defaults are
 on the roadmap as opt-in extras that can never change a plain file's meaning.
 
 ## Install

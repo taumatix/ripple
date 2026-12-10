@@ -1,0 +1,7 @@
+version: 1
+updates:
+  - ecosystem: gomod
+  - ecosystem: regex
+    files: ["Makefile"]
+    patterns: ['LINT_VERSION := (?P<version>v[0-9.]+)']
+    package: github.com/golangci/golangci-lint

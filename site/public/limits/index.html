@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limits and stability | ripple</title>
+  <meta name="description" content="Known bugs, what has not been tested, and what can change between versions.">
+  <link rel="canonical" href="https://ripple.taumatix.dev/limits/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="ripple">
+  <meta property="og:description" content="A self-hosted dependency updater for GitHub that watches releases once and opens pull requests only in the repositories that use them.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://ripple.taumatix.dev/limits/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      ripple <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/configuration/">Repository file</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/ripple">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/configuration/">Repository file</a></li>
+        <li><a href="/server/">Running the server</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/" aria-current="page">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Limits and stability</h1>
+    <nav class="toc" aria-label="On this page"><a href="#known-bugs-in-v040">Known bugs in v0.4.0</a><a href="#not-tested-against-the-real-service">Not tested against the real service</a><a href="#updates-you-might-expect-and-will-not-get">Updates you might expect and will not get</a><a href="#security">Security</a><a href="#versions">Versions</a><a href="#what-it-is-built-against">What it is built against</a></nav>
+    <h2 id="known-bugs-in-v040">Known bugs in v0.4.0</h2>
+<p><strong>A compiled binary lands in the pull request.</strong> When a repository's only package is
+<code>package main</code>, the verification <code>go build ./...</code> writes the executable into the checkout, and
+ripple commits it with the update. Add it to <code>.gitignore</code> before installing the App:</p>
+<pre><code class="language-text">/mytool
+</code></pre>
+<p>The fix is on <code>main</code> and not yet released.</p>
+<p><strong><code>RIPPLE_SANDBOX=bwrap</code> does not work,</strong> and neither does <code>auto</code> on Linux, which picks it. Use
+<code>docker</code> or <code>podman</code>. The fix is not yet released.</p>
+<p><strong>On Gitea and Forgejo, labels that do not exist are dropped</strong> rather than created. Fixed on
+<code>main</code>, not yet released.</p>
+<p><strong><code>RIPPLE_REGISTRY_HUB_NEWEST</code> saves nothing.</strong> It always falls back to the ordinary registry
+list, with correct results. Fixed on <code>main</code>, not yet released.</p>
+<h2 id="not-tested-against-the-real-service">Not tested against the real service</h2>
+<ul>
+<li><strong>github.com.</strong> Reading Action tags has run against it. Everything that needs an App token
+(opening pull requests, labels, issues, auto-merge, receiving webhooks) has only run against a
+stand-in written from GitHub's documentation.</li>
+<li><strong>Every other code host,</strong> as of v0.4.0.</li>
+</ul>
+<p>Try it on a repository where a wrong pull request costs you little.</p>
+<h2 id="updates-you-might-expect-and-will-not-get">Updates you might expect and will not get</h2>
+<ul>
+<li><strong>The first scan proposes only the newest release.</strong> If <code>m/v2</code> exists and you are on <code>m</code> v1.0,
+you get the major bump and no pull request for v1.2. If that repository ignores majors, you get
+nothing until v1 releases again.</li>
+<li><strong>A dependency pinned to a commit</strong> (a pseudo-version) is left alone unless you opt in.</li>
+<li><strong>Prereleases</strong> are not proposed to a dependency on a release.</li>
+<li><strong>A missed push webhook</strong> leaves the index stale until another push. v0.4.0 does not poll
+GitHub for changes.</li>
+<li><strong>Other ecosystems</strong> skip version forms they cannot rewrite with certainty, such as many ranges.
+<code>setup.py</code> is never read.</li>
+</ul>
+<h2 id="security">Security</h2>
+<p>ripple runs <code>git</code> and <code>go</code> on repository content, and <strong>by default there is no operating system
+sandbox</strong>. It scrubs the environment, keeps the installation token out of builds, and refuses
+checkouts with symlinked Go files or <code>replace</code> paths that leave the repository. None of that
+contains a malicious dependency or a toolchain bug.</p>
+<p>Run it as an unprivileged user, in a container with a read-only root filesystem and a writable
+work directory, with network access to your code host and the module services only, and no
+credentials beyond its own. Or turn on <a href="/server/#isolating-builds">build isolation</a>.</p>
+<h2 id="versions">Versions</h2>
+<p>ripple is beta. Before 1.0 the command line may change in a minor release. Deprecated
+configuration is announced in
+<a href="https://github.com/taumatix/ripple/blob/main/MIGRATION.md">MIGRATION.md</a> and warned about before
+it is removed. The Go packages are all internal, so there is no library API.</p>
+<h2 id="what-it-is-built-against">What it is built against</h2>
+<p>The module index format and the GitHub REST API version <code>2026-03-10</code>, along with each registry's
+API, are pinned with the date they were last checked in
+<a href="https://github.com/taumatix/ripple/blob/main/UPSTREAM.md">UPSTREAM.md</a>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/how-it-works/">&larr; How it works</a></span>
+      <span></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. ripple is not affiliated with GitHub or the Go project.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/ripple">Source</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started | ripple</title>
+  <meta name="description" content="Register a GitHub App, start the server and get a first pull request.">
+  <link rel="canonical" href="https://ripple.taumatix.dev/getting-started/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="ripple">
+  <meta property="og:description" content="A self-hosted dependency updater for GitHub that watches releases once and opens pull requests only in the repositories that use them.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://ripple.taumatix.dev/getting-started/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      ripple <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/configuration/">Repository file</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/ripple">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/" aria-current="page">Getting started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/configuration/">Repository file</a></li>
+        <li><a href="/server/">Running the server</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Getting started</h1>
+    <nav class="toc" aria-label="On this page"><a href="#what-you-need">What you need</a><a href="#install">Install</a><a href="#create-the-github-app">Create the GitHub App</a><a href="#start-the-server">Start the server</a><a href="#install-the-app-on-one-repository">Install the App on one repository</a></nav>
+    <h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A host that GitHub can reach over HTTPS. ripple serves plain HTTP, so put a reverse proxy or
+load balancer in front of it to terminate TLS.</li>
+<li>To run the binary: <code>git</code> and <code>go</code> on its <code>PATH</code>. ripple needs Go to verify updates. The
+container image carries both.</li>
+<li>Permission to create a GitHub App on the account or organisation that owns the repositories.</li>
+<li>Postgres or DynamoDB, for anything beyond a trial.</li>
+</ul>
+<p>ripple runs <code>go build</code> and <code>go vet</code> on the repositories it updates. Give it a machine or
+container with nothing else on it worth reading, and see <a href="/limits/#security">security</a>.</p>
+<h2 id="install">Install</h2>
+<pre><code class="language-sh">go install github.com/taumatix/ripple/cmd/ripple@latest
+ripple version
+</code></pre>
+<p>For v0.4.0 that prints <code>ripple v0.4.0</code>. The module asks for Go 1.27.1; an older <code>go</code> command
+downloads it unless <code>GOTOOLCHAIN</code> is <code>local</code>.</p>
+<p>There are two other ways to get the same release:</p>
+<ul>
+<li>the image <code>ghcr.io/taumatix/ripple:v0.4.0</code> (the tag has the <code>v</code>, and there is no <code>latest</code>);</li>
+<li>archives for Linux, macOS and Windows with <code>SHA256SUMS</code> on the
+<a href="https://github.com/taumatix/ripple/releases/tag/v0.4.0">release page</a>.</li>
+</ul>
+<h2 id="create-the-github-app">Create the GitHub App</h2>
+<p>In GitHub, create an App with:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Webhook URL</td>
+<td><code>https://&lt;your host&gt;/webhook</code></td>
+</tr>
+<tr>
+<td>Webhook secret</td>
+<td>a long random string, such as the output of <code>openssl rand -hex 32</code></td>
+</tr>
+<tr>
+<td>Repository permissions</td>
+<td>Contents: read and write. Pull requests: read and write. Metadata: read</td>
+</tr>
+<tr>
+<td>Events</td>
+<td>Push and Repository</td>
+</tr>
+</tbody>
+</table></div>
+<p>GitHub sends installation events to every App without asking. The Repository event is how ripple
+learns that a repository was renamed, archived, deleted or changed its default branch.</p>
+<p>Two features need one more permission each: Issues (read and write) for the dependency
+dashboard, and Workflows (read and write) for updating GitHub Actions.</p>
+<p>Generate a private key and save the <code>.pem</code> file where only ripple can read it.</p>
+<h2 id="start-the-server">Start the server</h2>
+<pre><code class="language-sh">export RIPPLE_GITHUB_APP_ID=123456
+export RIPPLE_GITHUB_KEY_FILE=/etc/ripple/app.pem
+export RIPPLE_WEBHOOK_SECRET=...        # the secret you gave the App
+export RIPPLE_STORE=postgres
+export RIPPLE_POSTGRES_DSN='postgres://user:password@db:5432/ripple'
+
+ripple config validate --server         # server configuration ok
+ripple serve
+</code></pre>
+<p>ripple creates its tables at start and logs JSON to standard error, ending with a
+<code>&quot;msg&quot;:&quot;listening&quot;</code> line. It listens on <code>:8080</code> unless <code>RIPPLE_LISTEN</code> says otherwise.
+<code>GET /healthz</code> answers 200. <code>config validate --server</code> checks the variables only; it does not
+open the key file or the database.</p>
+<p>With the container image:</p>
+<pre><code class="language-sh">docker run -p 8080:8080 \
+  -v /etc/ripple/app.pem:/secrets/app.pem:ro \
+  -e RIPPLE_GITHUB_APP_ID -e RIPPLE_WEBHOOK_SECRET \
+  -e RIPPLE_STORE -e RIPPLE_POSTGRES_DSN \
+  -e RIPPLE_GITHUB_KEY_FILE=/secrets/app.pem \
+  ghcr.io/taumatix/ripple:v0.4.0
+</code></pre>
+<p>The container runs as user 10001, which has to be able to read the key file.</p>
+<p>To try ripple without Postgres, leave out <code>RIPPLE_STORE</code>. State then lives in memory and a
+restart forgets every repository until GitHub sends another event for it.</p>
+<h2 id="install-the-app-on-one-repository">Install the App on one repository</h2>
+<p>Start with one. Before installing, check whether its only package is <code>package main</code>. If so,
+add the binary's name to <code>.gitignore</code>, because <a href="/limits/#known-bugs-in-v040">v0.4.0 would commit it</a>.</p>
+<p>Install the App on that repository once the server is up. ripple clones it, reads its <code>go.mod</code>
+files and asks the module proxy for newer versions, so you can get pull requests right away,
+without waiting for a release. The log shows:</p>
+<pre><code class="language-json">{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;scanned&quot;,&quot;repo&quot;:&quot;acme/api&quot;,&quot;dependencies&quot;:1}
+{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;opened pull request&quot;,&quot;repo&quot;:&quot;acme/api&quot;,&quot;pr&quot;:&quot;https://github.example/acme/api/pull/1&quot;,&quot;jobs&quot;:1}
+</code></pre>
+<p>(Timestamps removed; the address is from a local stand-in for GitHub.)</p>
+<p>If nothing opens, these are the usual reasons:</p>
+<ul>
+<li>the newest release is less than three days old, the server's default
+<a href="/server/#limits-for-all-repositories">minimum age</a>;</li>
+<li>everything is current;</li>
+<li>the delivery never arrived. Look under <em>Recent Deliveries</em> in the App settings, and redeliver
+it once the server answers.</li>
+</ul>
+<p>Next, <a href="/guides/">control what gets proposed</a>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span></span>
+      <span><a href="/guides/">Guides &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. ripple is not affiliated with GitHub or the Go project.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/ripple">Source</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

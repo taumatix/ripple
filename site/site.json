@@ -1,0 +1,19 @@
+{
+  "repo": "ripple",
+  "title": "ripple",
+  "description": "A self-hosted dependency updater for GitHub that watches releases once and opens pull requests only in the repositories that use them.",
+  "headline": "A release comes out, only the repos that *use it* get a pull request",
+  "lede": "ripple is a self-hosted GitHub App. It follows the Go module index, keeps a list of which repository imports what, and updates those repositories.",
+  "status": "beta",
+  "license": "Apache-2.0",
+  "install": "go install github.com/taumatix/ripple/cmd/ripple@latest",
+  "footer_note": "ripple is not affiliated with GitHub or the Go project.",
+  "pages": [
+    {"slug": "getting-started", "title": "Getting started", "summary": "Register a GitHub App, start the server and get a first pull request.", "nav": true},
+    {"slug": "guides", "title": "Guides", "summary": "Delay, filter, group and auto-merge updates; major versions, advisories and other ecosystems."},
+    {"slug": "configuration", "title": "Repository file", "summary": "Every key of .ripple.yaml.", "nav": true},
+    {"slug": "server", "title": "Running the server", "summary": "Commands, environment variables, stores, code hosts, endpoints and failures."},
+    {"slug": "how-it-works", "title": "How it works", "summary": "What happens between a release and a pull request."},
+    {"slug": "limits", "title": "Limits and stability", "summary": "Known bugs, what has not been tested, and what can change between versions.", "nav": true}
+  ]
+}

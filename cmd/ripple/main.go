@@ -1,6 +1,8 @@
 // Command ripple is an event-driven dependency updater.
 package main
 
+//go:generate go run github.com/taumatix/taumatix.github.io/sitegen@v0.1.0 -dir ../../site
+
 import (
 	"context"
 	"errors"

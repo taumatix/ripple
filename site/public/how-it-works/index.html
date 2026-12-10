@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works | ripple</title>
+  <meta name="description" content="What happens between a release and a pull request.">
+  <link rel="canonical" href="https://ripple.taumatix.dev/how-it-works/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="ripple">
+  <meta property="og:description" content="A self-hosted dependency updater for GitHub that watches releases once and opens pull requests only in the repositories that use them.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://ripple.taumatix.dev/how-it-works/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      ripple <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/configuration/">Repository file</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/ripple">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/configuration/">Repository file</a></li>
+        <li><a href="/server/">Running the server</a></li>
+        <li><a href="/how-it-works/" aria-current="page">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>How it works</h1>
+    <nav class="toc" aria-label="On this page"><a href="#from-a-repository-to-the-index">From a repository to the index</a><a href="#from-a-release-to-a-pull-request">From a release to a pull request</a><a href="#catching-up-on-what-the-feed-already-passed">Catching up on what the feed already passed</a><a href="#what-verification-runs">What verification runs</a></nav>
+    <h2 id="from-a-repository-to-the-index">From a repository to the index</h2>
+<p>When the App is installed, or a push to the default branch changes a file ripple reads, it clones
+the repository and records which file requires which package at which version. That table,
+read backwards, answers the one question a release raises: who uses this?</p>
+<p>A Go module is indexed by its path without the major suffix, so a release of <code>.../v3</code> finds
+repositories still on <code>.../v2</code>.</p>
+<h2 id="from-a-release-to-a-pull-request">From a release to a pull request</h2>
+<pre><code class="language-text">GitHub webhook  -&gt;  scan the repository  -&gt;  index: repository, file, package, version
+index.golang.org -&gt; who imports it?      -&gt;  one job per repository, package and version
+                                         -&gt;  cooldown, schedule, ignore, limit
+                                         -&gt;  clone, edit, tidy, build, vet, push, open
+</code></pre>
+<p>The feed is read from where ripple last stopped. On the very first start it begins at the current
+time and does not replay history. Releases of packages nobody uses are not stored.</p>
+<p>Jobs are keyed on repository, package and version, so seeing a release twice does not open two
+pull requests. A job waiting for its cooldown or window stays queued and shows on the dashboard.</p>
+<h2 id="catching-up-on-what-the-feed-already-passed">Catching up on what the feed already passed</h2>
+<p>A repository that starts using a module hears nothing about releases made before. So when a scan
+finds a new Go dependency, ripple looks for the newest version it has stored, including the next
+three major versions, and asks the module proxy for modules it has never seen (at most 20 requests
+per scan).</p>
+<h2 id="what-verification-runs">What verification runs</h2>
+<p>For each module it edits, ripple runs <code>go mod tidy</code>, <code>go build ./...</code> and <code>go vet ./...</code> with an
+emptied environment, toolchain downloads off, cgo off and modules fetched only from
+<code>RIPPLE_GOPROXY</code>. It does not run your tests. Your CI on the pull request does that.</p>
+<p>If the build fails the pull request opens as a draft with the output. Other ecosystems are edited
+as text and not built.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/server/">&larr; Running the server</a></span>
+      <span><a href="/limits/">Limits and stability &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. ripple is not affiliated with GitHub or the Go project.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/ripple">Source</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

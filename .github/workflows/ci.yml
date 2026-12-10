@@ -81,6 +81,16 @@ jobs:
       - run: |
           if grep -E -- '--- SKIP' e2e.log | grep -v -- 'TestRippleOpensExactlyOnePR'; then echo "tests were skipped"; exit 1; fi
 
+  # site/public is committed, so it must match what site/src generates.
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go run github.com/taumatix/taumatix.github.io/sitegen@v0.1.0 -dir site -check
+
   docker:
     runs-on: ubuntu-latest
     steps:

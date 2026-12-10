@@ -1,0 +1,6 @@
+version: 1
+dependency-dashboard: true    # one issue listing what is waiting or failed
+updates:
+  - ecosystem: gomod
+    directory: /
+    cooldown: 7d              # wait a week after a release

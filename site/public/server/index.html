@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Running the server | ripple</title>
+  <meta name="description" content="Commands, environment variables, stores, code hosts, endpoints and failures.">
+  <link rel="canonical" href="https://ripple.taumatix.dev/server/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="ripple">
+  <meta property="og:description" content="A self-hosted dependency updater for GitHub that watches releases once and opens pull requests only in the repositories that use them.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://ripple.taumatix.dev/server/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      ripple <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/configuration/">Repository file</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/ripple">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/configuration/">Repository file</a></li>
+        <li><a href="/server/" aria-current="page">Running the server</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Running the server</h1>
+    <nav class="toc" aria-label="On this page"><a href="#commands">Commands</a><a href="#required-variables">Required variables</a><a href="#limits-for-all-repositories">Limits for all repositories</a><a href="#sources">Sources</a><a href="#store">Store</a><a href="#isolating-builds">Isolating builds</a><a href="#other-code-hosts">Other code hosts</a><a href="#http-endpoints">HTTP endpoints</a><a href="#when-something-fails">When something fails</a></nav>
+    <h2 id="commands">Commands</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ripple serve</code></td>
+<td>Run the server.</td>
+</tr>
+<tr>
+<td><code>ripple config validate [FILE]</code></td>
+<td>Check a repository file. Exit 1 if invalid.</td>
+</tr>
+<tr>
+<td><code>ripple config validate --server</code></td>
+<td>Check the environment.</td>
+</tr>
+<tr>
+<td><code>ripple config example</code></td>
+<td>Print a valid repository file.</td>
+</tr>
+<tr>
+<td><code>ripple events list</code></td>
+<td>Show webhook events ripple gave up on.</td>
+</tr>
+<tr>
+<td><code>ripple events requeue ID</code> or <code>--all</code></td>
+<td>Try them again; a running server notices within 30 seconds.</td>
+</tr>
+<tr>
+<td><code>ripple events purge [AGE]</code></td>
+<td>Delete dead events older than <code>AGE</code> (default 30d, <code>0</code> for all).</td>
+</tr>
+<tr>
+<td><code>ripple events jobs REPO</code></td>
+<td>List the failed updates of a repository.</td>
+</tr>
+<tr>
+<td><code>ripple events requeue-job KEY</code></td>
+<td>Make a failed update pending again.</td>
+</tr>
+<tr>
+<td><code>ripple dynamodb check-counts</code>, <code>recount</code>, <code>backfill-failed-jobs</code></td>
+<td>Maintenance of a DynamoDB table.</td>
+</tr>
+<tr>
+<td><code>ripple version</code></td>
+<td>Print the version.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>events</code> and <code>dynamodb</code> commands read the database directly, so run them with the server's
+store variables. Without <code>RIPPLE_STORE</code> they look at an empty in-memory store and report
+<code>no dead events</code>.</p>
+<h2 id="required-variables">Required variables</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RIPPLE_GITHUB_APP_ID</code></td>
+<td>The App's id.</td>
+</tr>
+<tr>
+<td><code>RIPPLE_GITHUB_KEY_FILE</code></td>
+<td>Path to its private key.</td>
+</tr>
+<tr>
+<td><code>RIPPLE_WEBHOOK_SECRET</code></td>
+<td>Its webhook secret.</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three are required even if you only use another code host. Every other variable is optional.
+<code>ripple config validate --server</code> prints the whole list when something is wrong.</p>
+<h2 id="limits-for-all-repositories">Limits for all repositories</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RIPPLE_MINIMUM_RELEASE_AGE</code></td>
+<td><code>3d</code></td>
+<td>Shortest cooldown. A repository can only raise it.</td>
+</tr>
+<tr>
+<td><code>RIPPLE_OPEN_PR_LIMIT</code></td>
+<td><code>5</code></td>
+<td>Open pull requests per repository. A repository can only lower it.</td>
+</tr>
+<tr>
+<td><code>RIPPLE_ALLOW_AUTOMERGE</code></td>
+<td><code>true</code></td>
+<td><code>false</code> forbids auto-merge everywhere.</td>
+</tr>
+<tr>
+<td><code>RIPPLE_MAX_FILES</code></td>
+<td><code>100000</code></td>
+<td>A larger repository is skipped with a warning.</td>
+</tr>
+<tr>
+<td><code>RIPPLE_MAX_DEPENDENCIES</code></td>
+<td><code>5000</code></td>
+<td>As above, for dependencies.</td>
+</tr>
+<tr>
+<td><code>RIPPLE_MAX_BACKFILL</code></td>
+<td><code>10</code></td>
+<td>Updates one scan creates for newly seen dependencies; the rest wait for the next scan.</td>
+</tr>
+<tr>
+<td><code>RIPPLE_WORKERS</code></td>
+<td><code>4</code></td>
+<td>Repositories updated at once.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RIPPLE_FEED_URL</code></td>
+<td><code>https://index.golang.org</code></td>
+</tr>
+<tr>
+<td><code>RIPPLE_FEED_INTERVAL</code></td>
+<td><code>1m</code></td>
+</tr>
+<tr>
+<td><code>RIPPLE_GOPROXY</code></td>
+<td><code>https://proxy.golang.org</code></td>
+</tr>
+<tr>
+<td><code>RIPPLE_GOPROXY_USER</code>, <code>RIPPLE_GOPROXY_TOKEN</code></td>
+<td>none; for a private proxy over https</td>
+</tr>
+<tr>
+<td><code>RIPPLE_GOSUMDB</code></td>
+<td>the <code>go</code> command's own</td>
+</tr>
+<tr>
+<td><code>RIPPLE_REGISTRY_AUTH_FILE</code></td>
+<td>none; a Docker <code>config.json</code> for private image registries</td>
+</tr>
+<tr>
+<td><code>RIPPLE_OSV</code></td>
+<td><code>false</code>; see <a href="/guides/#get-security-updates-sooner">security updates</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Configured URLs must be <code>https</code>. Plain <code>http</code> is accepted for loopback addresses only.
+Repository files cannot set any URL.</p>
+<h2 id="store">Store</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>RIPPLE_STORE</code></th>
+<th>Needs</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory</code> (default)</td>
+<td>nothing</td>
+<td>Trials. A restart forgets everything.</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td><code>RIPPLE_POSTGRES_DSN</code></td>
+<td>Tables are created at start.</td>
+</tr>
+<tr>
+<td><code>dynamodb</code></td>
+<td>AWS credentials and region; <code>RIPPLE_DYNAMODB_TABLE</code> (default <code>ripple</code>)</td>
+<td>The table is created at start.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Several servers can share a Postgres or DynamoDB store. One of them polls each source, and a
+lease keeps two from working on the same repository. Set <code>RIPPLE_REPLICA</code> to name them in logs;
+see <a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/replicas.md">docs/replicas.md</a>.</p>
+<h2 id="isolating-builds">Isolating builds</h2>
+<p><code>RIPPLE_SANDBOX</code> confines the <code>go</code> and <code>git</code> commands that touch a checkout. The default is
+<code>none</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Platform</th>
+<th>In v0.4.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker</code>, <code>podman</code></td>
+<td>Linux, macOS</td>
+<td>Use these on Linux. Needs <code>RIPPLE_CONTAINER_IMAGE</code>, an image with <code>go</code> and <code>git</code>.</td>
+</tr>
+<tr>
+<td><code>container</code></td>
+<td>macOS 26, Apple silicon</td>
+<td>Apple's runtime; needs the image too.</td>
+</tr>
+<tr>
+<td><code>seatbelt</code></td>
+<td>macOS</td>
+<td>Uses <code>sandbox-exec</code>.</td>
+</tr>
+<tr>
+<td><code>bwrap</code>, and <code>auto</code> on Linux</td>
+<td>Linux</td>
+<td><strong>Does not work</strong>: <code>go</code> refuses to run.</td>
+</tr>
+</tbody>
+</table></div>
+<p>What each confines is described in
+<a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/sandbox.md">docs/sandbox.md</a>.</p>
+<h2 id="other-code-hosts">Other code hosts</h2>
+<p>A host is off until its variables are set. Its webhooks go to <code>/webhook/&lt;name&gt;</code>, and its
+repositories are stored as <code>&lt;name&gt;:path</code>. In v0.4.0 <strong>none of these has been run against a real
+server</strong>; each was written from the vendor's documentation. Read its page before relying on it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Host</th>
+<th><code>&lt;name&gt;</code></th>
+<th>Turned on by</th>
+<th>Auto-merge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-github-enterprise.md">GitHub Enterprise Server</a> as the only GitHub</td>
+<td>none</td>
+<td><code>RIPPLE_GITHUB_ENTERPRISE_URL</code></td>
+<td>where it has it</td>
+</tr>
+<tr>
+<td>A second GitHub</td>
+<td><code>ghes</code></td>
+<td><code>RIPPLE_GHES_URL</code> and App settings</td>
+<td>where it has it</td>
+</tr>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gitlab.md">GitLab</a></td>
+<td><code>gitlab</code></td>
+<td><code>RIPPLE_GITLAB_TOKEN</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gitea.md">Gitea, Forgejo</a></td>
+<td><code>gitea</code></td>
+<td><code>RIPPLE_GITEA_URL</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-bitbucket.md">Bitbucket Cloud</a></td>
+<td><code>bitbucket</code></td>
+<td><code>RIPPLE_BITBUCKET_TOKEN</code></td>
+<td>only with a merge queue</td>
+</tr>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-bitbucketserver.md">Bitbucket Data Center</a></td>
+<td><code>bitbucket-server</code></td>
+<td><code>RIPPLE_BITBUCKET_SERVER_URL</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-azuredevops.md">Azure DevOps</a></td>
+<td><code>azuredevops</code></td>
+<td><code>RIPPLE_AZUREDEVOPS_ORG</code>, <code>_PAT</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gerrit.md">Gerrit</a></td>
+<td><code>gerrit</code></td>
+<td><code>RIPPLE_GERRIT_URL</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-codecommit.md">AWS CodeCommit</a></td>
+<td><code>codecommit</code></td>
+<td><code>RIPPLE_CODECOMMIT_REGIONS</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-scmmanager.md">SCM-Manager</a></td>
+<td><code>scm-manager</code></td>
+<td><code>RIPPLE_SCMMANAGER_TOKEN</code></td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="http-endpoints">HTTP endpoints</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /webhook</code>, <code>POST /webhook/&lt;name&gt;</code></td>
+<td>202 when stored, 401 for a bad signature, 503 when the backlog is full.</td>
+</tr>
+<tr>
+<td><code>GET /healthz</code></td>
+<td>200.</td>
+</tr>
+<tr>
+<td><code>GET /replica</code></td>
+<td>JSON: replica name, which sources it polls, dead event count. No authentication, so do not expose it.</td>
+</tr>
+<tr>
+<td><code>GET /metrics</code></td>
+<td>Prometheus text, only with <code>RIPPLE_METRICS=true</code>. <code>RIPPLE_METRICS_TOKEN</code> requires a bearer token.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Proxy only the webhook paths to the internet.</p>
+<h2 id="when-something-fails">When something fails</h2>
+<ul>
+<li><strong>A webhook event</strong> is tried 3 times, then kept as dead for 30 days. See <code>ripple events list</code>.</li>
+<li><strong>An update</strong> is tried 5 times with growing delays, then marked failed. See
+<code>ripple events jobs REPO</code>. A rate limit from the host does not count as an attempt.</li>
+<li><strong>An unsafe checkout</strong> fails at once: a <code>go.mod</code>, <code>go.sum</code>, <code>go.work</code> or <code>.go</code> file that is a
+symbolic link, or a <code>replace</code> pointing outside the repository.</li>
+<li><strong>A full backlog</strong> (<code>RIPPLE_EVENT_BACKLOG</code>, 10000, or 1000 per installation) answers 503.
+GitHub does not retry by itself; redeliver from the App's <em>Recent Deliveries</em> page.</li>
+</ul>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/configuration/">&larr; Repository file</a></span>
+      <span><a href="/how-it-works/">How it works &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. ripple is not affiliated with GitHub or the Go project.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/ripple">Source</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

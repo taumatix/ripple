@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guides | ripple</title>
+  <meta name="description" content="Delay, filter, group and auto-merge updates; major versions, advisories and other ecosystems.">
+  <link rel="canonical" href="https://ripple.taumatix.dev/guides/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="ripple">
+  <meta property="og:description" content="A self-hosted dependency updater for GitHub that watches releases once and opens pull requests only in the repositories that use them.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://ripple.taumatix.dev/guides/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      ripple <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/configuration/">Repository file</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/ripple">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/guides/" aria-current="page">Guides</a></li>
+        <li><a href="/configuration/">Repository file</a></li>
+        <li><a href="/server/">Running the server</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Guides</h1>
+    <nav class="toc" aria-label="On this page"><a href="#check-a-file-before-you-push-it">Check a file before you push it</a><a href="#slow-updates-down">Slow updates down</a><a href="#ignore-group-and-auto-merge">Ignore, group and auto-merge</a><a href="#handle-a-major-version">Handle a major version</a><a href="#replace-an-older-pull-request">Replace an older pull request</a><a href="#see-what-is-waiting">See what is waiting</a><a href="#get-security-updates-sooner">Get security updates sooner</a><a href="#update-more-than-go-modules">Update more than Go modules</a><a href="#track-a-go-module-version-in-another-file">Track a Go module version in another file</a></nav>
+    <h2 id="check-a-file-before-you-push-it">Check a file before you push it</h2>
+<pre><code class="language-sh">ripple config validate            # reads .ripple.yaml in the current directory
+</code></pre>
+<pre><code class="language-text">invalid .ripple.yaml:
+  - line 4: unknown key &quot;automerg&quot; in updates[0] (did you mean &quot;automerge&quot;?)
+</code></pre>
+<p>A file that does not parse stops all updates for that repository until it is fixed. The server
+logs <code>invalid repo config; no updates until fixed</code>; an existing dependency dashboard also shows
+the error.</p>
+<h2 id="slow-updates-down">Slow updates down</h2>
+<pre><code class="language-yaml">version: 1
+open-pull-requests-limit: 3
+updates:
+  - ecosystem: gomod
+    cooldown: 7d
+    schedule:
+      days: [mon, tue]
+      from: &quot;22:00&quot;
+      to: &quot;05:00&quot;
+      timezone: Europe/Paris
+</code></pre>
+<ul>
+<li><code>cooldown</code> counts from the release time. It can only be longer than the server's minimum.</li>
+<li><code>schedule</code> is the window in which pull requests open. When <code>from</code> is later than <code>to</code> the window
+wraps past midnight, and <code>days</code> is matched against the date at that moment: the file above is
+open on Monday and Tuesday before 05:00 and from 22:00.</li>
+<li><code>open-pull-requests-limit</code> can only be lower than the server's. Updates over the limit wait.</li>
+</ul>
+<h2 id="ignore-group-and-auto-merge">Ignore, group and auto-merge</h2>
+<pre><code class="language-yaml">version: 1
+updates:
+  - ecosystem: gomod
+    ignore:
+      - dependency: github.com/legacy/*      # never update these
+      - dependency: github.com/foo/bar
+        update-types: [major]                # minor and patch only
+    groups:
+      aws:                                   # one pull request for all of them
+        patterns: [&quot;github.com/aws/*&quot;]
+    automerge: patch
+</code></pre>
+<p>In <code>dependency</code> and <code>patterns</code>, <code>*</code> matches any characters, including <code>/</code>.</p>
+<p><code>automerge</code> takes <code>patch</code>, <code>minor</code> (which includes patch) or <code>major</code> (everything). It asks GitHub
+to merge once the repository's own rules are met, so auto-merge has to be enabled in the
+repository settings. If GitHub refuses, ripple logs a warning and leaves the pull request open. A
+draft is never merged.</p>
+<h2 id="handle-a-major-version">Handle a major version</h2>
+<p>A Go major version is a new module path (<code>/v2</code>, <code>/v3</code>, <code>gopkg.in/x.v3</code>). ripple treats them as
+one line, so a release of v3 reaches repositories still on v1 or v2. The pull request:</p>
+<ul>
+<li>rewrites <code>go.mod</code> and the import paths in Go files, including tests and build-tagged files;
+comments and string constants stay;</li>
+<li>runs <code>go mod tidy</code>, <code>go build ./...</code> and <code>go vet ./...</code>, and opens as a draft with the compiler
+output if any of them fails.</li>
+</ul>
+<p>Code that no longer compiles against the new API is yours to fix on that branch. Once you commit
+to it, ripple will not close it.</p>
+<p>To refuse majors, ignore them:</p>
+<pre><code class="language-yaml">    ignore:
+      - dependency: &quot;*&quot;
+        update-types: [major]
+</code></pre>
+<p>Read <a href="/limits/#updates-you-might-expect-and-will-not-get">how that interacts with the first scan</a>
+before you do.</p>
+<h2 id="replace-an-older-pull-request">Replace an older pull request</h2>
+<p>When a newer version of a module gets its own pull request, ripple closes the older one with a
+comment that points to the new one. It leaves alone any pull request a person has committed to,
+reviewed, commented on or renamed, and it never deletes the branch. Set
+<code>close-superseded-pull-requests: false</code> to keep them all.</p>
+<h2 id="see-what-is-waiting">See what is waiting</h2>
+<p>With <code>dependency-dashboard: true</code>, ripple keeps one issue labelled <code>ripple</code>:</p>
+<pre><code class="language-markdown"># Dependency dashboard
+
+ripple keeps this issue up to date. It is a report: edits to it are undone, and it is rewritten when the lists below change.
+
+## Deferred (2)
+
+Waiting for a cooldown, a schedule window or a retry.
+
+- `example.com/lib` `v1.1.0` until 2026-12-17 18:51 UTC
+- `example.com/lib` `v1.2.0` until 2026-12-17 18:51 UTC
+</code></pre>
+<p>The App needs the Issues permission and the repository needs issues turned on.</p>
+<h2 id="get-security-updates-sooner">Get security updates sooner</h2>
+<p>Set <code>RIPPLE_OSV=true</code> on the server. ripple then reads Go advisories from
+<a href="https://osv.dev">OSV</a> every ten minutes. For a repository on an affected version it proposes the
+fixed release without waiting for any cooldown, titled <code>[security] Update ...</code> and labelled
+<code>security</code>. Ignore rules, schedule, groups and the open pull request limit still apply, unless
+the repository says otherwise:</p>
+<pre><code class="language-yaml">version: 1
+updates:
+  - ecosystem: gomod
+    security-bypass: [open-pull-requests-limit, schedule]
+    security-bypass-severity: [high, critical]
+</code></pre>
+<p>Older advisories count too: when a scan meets a dependency it has not checked yet, ripple asks
+OSV about that version. The full rules are in
+<a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/osv.md">docs/osv.md</a>.</p>
+<h2 id="update-more-than-go-modules">Update more than Go modules</h2>
+<p>Without <code>updates</code>, a repository gets <code>gomod</code>. Once you write the list, only what is in it is
+updated.</p>
+<pre><code class="language-yaml">version: 1
+updates:
+  - ecosystem: gomod          # keep it, or Go modules stop being updated
+  - ecosystem: github-actions
+  - ecosystem: docker
+  - ecosystem: npm
+    directory: /web
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>ecosystem</code></th>
+<th>Reads</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gomod</code></td>
+<td><code>go.mod</code></td>
+<td>this page; <a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/go-toolchain.md">toolchain lines</a></td>
+</tr>
+<tr>
+<td><code>github-actions</code></td>
+<td>workflow and action files</td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/github-actions.md">docs</a></td>
+</tr>
+<tr>
+<td><code>docker</code></td>
+<td>Dockerfiles, Compose, Kubernetes, Kustomize, Helm values</td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/docker.md">docs</a></td>
+</tr>
+<tr>
+<td><code>npm</code></td>
+<td><code>package.json</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/npm.md">docs</a></td>
+</tr>
+<tr>
+<td><code>cargo</code></td>
+<td><code>Cargo.toml</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/cargo.md">docs</a></td>
+</tr>
+<tr>
+<td><code>pip</code></td>
+<td>requirements files, <code>pyproject.toml</code>, <code>Pipfile</code>, <code>setup.cfg</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/pip.md">docs</a></td>
+</tr>
+<tr>
+<td><code>helm</code></td>
+<td><code>Chart.yaml</code>, <code>requirements.yaml</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/helm.md">docs</a></td>
+</tr>
+<tr>
+<td><code>bundler</code></td>
+<td><code>Gemfile</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/bundler.md">docs</a></td>
+</tr>
+<tr>
+<td><code>composer</code></td>
+<td><code>composer.json</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/composer.md">docs</a></td>
+</tr>
+<tr>
+<td><code>nuget</code></td>
+<td>project files, <code>Directory.Packages.props</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/nuget.md">docs</a></td>
+</tr>
+<tr>
+<td><code>maven</code></td>
+<td><code>pom.xml</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/maven.md">docs</a></td>
+</tr>
+<tr>
+<td><code>terraform</code></td>
+<td><code>*.tf</code></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/terraform.md">docs</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each reads only the version forms it can rewrite with certainty and skips the rest, so check the
+linked page for your style of pinning. Only Go modules come from a release feed. The others are
+found by polling their registry for the packages your repositories use. npm and Helm publish no
+release date ripple can use, so their cooldown starts when it first sees a version.</p>
+<h2 id="track-a-go-module-version-in-another-file">Track a Go module version in another file</h2>
+<p>A <code>regex</code> entry follows a Go module's releases and edits a version written anywhere:</p>
+<pre><code class="language-yaml">version: 1
+updates:
+  - ecosystem: gomod
+  - ecosystem: regex
+    files: [&quot;Makefile&quot;]
+    patterns: ['LINT_VERSION := (?P&lt;version&gt;v[0-9.]+)']
+    package: github.com/golangci/golangci-lint
+</code></pre>
+<p>Each pattern is RE2 with a <code>(?P&lt;version&gt;...)</code> group, and either a <code>(?P&lt;name&gt;...)</code> group or a fixed
+<code>package</code>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/getting-started/">&larr; Getting started</a></span>
+      <span><a href="/configuration/">Repository file &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. ripple is not affiliated with GitHub or the Go project.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/ripple">Source</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

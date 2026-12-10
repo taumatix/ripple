@@ -6,7 +6,10 @@ repositories only.
 
 Documentation: <https://ripple.taumatix.dev>
 
-**Status: v0.4.0.** Go modules only (plus a generic regex manager). See [ROADMAP.md](ROADMAP.md).
+**Status: v0.4.0.** Go modules by default; a repository can also opt in to GitHub Actions, Docker, npm, Cargo, pip, Helm,
+Bundler, Composer, NuGet, Maven, Terraform and a regex manager. See [ROADMAP.md](ROADMAP.md).
+ripple has not yet opened a pull request on real github.com: everything that needs an App token is tested
+against a stand-in only ([UPSTREAM.md](UPSTREAM.md)).
 
 ## Why it is different
 
@@ -42,7 +45,7 @@ major-version updates; the Dockerfile includes it.
 ## Run
 
 1. Create a GitHub App with permissions Contents: read and write, Pull requests: read and write,
-   Metadata: read; subscribe to `installation`, `installation_repositories` and `push`; set a
+   Metadata: read; subscribe to `push` and `repository` (GitHub sends the installation events to every App); set a
    webhook secret and point it at `https://<host>/webhook`.
 2. Configure the service through the environment and start it:
 
@@ -52,7 +55,8 @@ export RIPPLE_STORE=postgres RIPPLE_POSTGRES_DSN=postgres://...
 ripple serve
 ```
 
-`ripple config validate --server` lists every variable. For GitHub Enterprise Server set `RIPPLE_GITHUB_ENTERPRISE_URL`, see [docs/platform-github-enterprise.md](docs/platform-github-enterprise.md). Service-wide defaults (feed URL, open-PR
+The three GitHub App variables are required even if you only use another code host.
+`ripple config validate --server` lists every variable when something is wrong. For GitHub Enterprise Server set `RIPPLE_GITHUB_ENTERPRISE_URL`, see [docs/platform-github-enterprise.md](docs/platform-github-enterprise.md). Service-wide defaults (feed URL, open-PR
 limit, minimum release age, whether automerge is allowed) live there, not in repo files.
 
 ## Configuration
@@ -223,8 +227,9 @@ Releases are stored only for packages that have dependents.
 
 ## Known limitations and security model
 
-ripple runs `git` and `go` on repositories it does not trust. **There is no OS-level sandbox.**
-What exists is: a scrubbed environment (no inherited secrets, `GOENV=off`, `GOTOOLCHAIN=local`,
+ripple runs `git` and `go` on repositories it does not trust. **By default there is no OS-level sandbox**;
+`RIPPLE_SANDBOX` adds one ([docs/sandbox.md](docs/sandbox.md); in v0.4.0 `bwrap`, and so `auto` on Linux, does not
+work). Without it, what exists is: a scrubbed environment (no inherited secrets, `GOENV=off`, `GOTOOLCHAIN=local`,
 `GOWORK=off`, `GOVCS=*:off`, an allowlist of five `go` commands (`go work sync` only for a workspace inside the checkout)), the installation token fetched fresh for each network git command and kept out of
 the build, and, before any `go` process starts, a refusal to run in a checkout where a `go.mod`,
 `go.sum`, `go.work` or `.go` file is a symbolic link, or where a `replace` directive points at an

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repository file | ripple</title>
+  <meta name="description" content="Every key of .ripple.yaml.">
+  <link rel="canonical" href="https://ripple.taumatix.dev/configuration/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="ripple">
+  <meta property="og:description" content="A self-hosted dependency updater for GitHub that watches releases once and opens pull requests only in the repositories that use them.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://ripple.taumatix.dev/configuration/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      ripple <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/configuration/">Repository file</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/ripple">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/configuration/" aria-current="page">Repository file</a></li>
+        <li><a href="/server/">Running the server</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Repository file</h1>
+    <nav class="toc" aria-label="On this page"><a href="#the-file">The file</a><a href="#top-level">Top level</a><a href="#every-updates-entry">Every updates entry</a><a href="#gomod-only">gomod only</a><a href="#regex-only">regex only</a><a href="#ripple-config-example">ripple config example</a></nav>
+    <h2 id="the-file">The file</h2>
+<p><code>.ripple.yaml</code> at the repository root. It is optional: without it, or with an empty one, ripple
+updates the Go modules of the whole repository using the server's limits. Unknown keys are errors
+that name the key and line.</p>
+<p>v0.1.0 read <code>.github/ripple.yml</code>. That path still works and logs a deprecation warning; if both
+files exist, <code>.ripple.yaml</code> is used and the other is ignored.</p>
+<h2 id="top-level">Top level</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td><code>1</code></td>
+<td>Schema version. Only <code>1</code> exists.</td>
+</tr>
+<tr>
+<td><code>open-pull-requests-limit</code></td>
+<td>server's (5)</td>
+<td>Most ripple pull requests open at once. Can only lower the server's.</td>
+</tr>
+<tr>
+<td><code>close-superseded-pull-requests</code></td>
+<td><code>true</code></td>
+<td>Close ripple's own untouched pull request when a newer version gets one.</td>
+</tr>
+<tr>
+<td><code>backfill-new-dependencies</code></td>
+<td><code>true</code></td>
+<td>When a scan finds a new Go dependency, propose the newest release without waiting for the next one.</td>
+</tr>
+<tr>
+<td><code>dependency-dashboard</code></td>
+<td><code>false</code></td>
+<td>Keep an issue listing pending, deferred and failed updates. GitHub only.</td>
+</tr>
+<tr>
+<td><code>updates</code></td>
+<td>one <code>gomod</code> entry</td>
+<td>What to update.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="every-updates-entry">Every <code>updates</code> entry</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ecosystem</code></td>
+<td>required</td>
+<td><code>gomod</code>, <code>github-actions</code>, <code>docker</code>, <code>npm</code>, <code>cargo</code>, <code>pip</code>, <code>helm</code>, <code>bundler</code>, <code>composer</code>, <code>nuget</code>, <code>maven</code>, <code>terraform</code> or <code>regex</code>.</td>
+</tr>
+<tr>
+<td><code>directory</code></td>
+<td><code>/</code></td>
+<td>This directory and everything below. The deepest matching entry wins. Not for <code>regex</code>.</td>
+</tr>
+<tr>
+<td><code>cooldown</code></td>
+<td>server's (<code>3d</code>)</td>
+<td>Wait after a release: <code>3d</code>, <code>12h</code>, <code>90m</code>, <code>1d12h</code>. Can only be longer than the server's.</td>
+</tr>
+<tr>
+<td><code>schedule.days</code></td>
+<td>every day</td>
+<td>Any of <code>mon</code> to <code>sun</code>.</td>
+</tr>
+<tr>
+<td><code>schedule.from</code>, <code>schedule.to</code></td>
+<td>all day</td>
+<td><code>&quot;HH:MM&quot;</code>, quoted. Set both or neither.</td>
+</tr>
+<tr>
+<td><code>schedule.timezone</code></td>
+<td>UTC</td>
+<td>IANA name such as <code>Europe/Paris</code>.</td>
+</tr>
+<tr>
+<td><code>ignore[].dependency</code></td>
+<td></td>
+<td>Name or <code>*</code> pattern to leave alone.</td>
+</tr>
+<tr>
+<td><code>ignore[].update-types</code></td>
+<td>all</td>
+<td>Ignore only these: <code>major</code>, <code>minor</code>, <code>patch</code>.</td>
+</tr>
+<tr>
+<td><code>groups.&lt;name&gt;.patterns</code></td>
+<td></td>
+<td>Dependencies that share one pull request.</td>
+</tr>
+<tr>
+<td><code>groups.&lt;name&gt;.update-types</code></td>
+<td>all</td>
+<td>Group only these.</td>
+</tr>
+<tr>
+<td><code>automerge</code></td>
+<td>never</td>
+<td><code>patch</code>, <code>minor</code> or <code>major</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gomod-only"><code>gomod</code> only</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go-toolchain</code></td>
+<td>off</td>
+<td><code>toolchain</code> keeps the <code>toolchain</code> line on supported patches; <code>directive</code> also raises the <code>go</code> line once its release is unsupported. <a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/go-toolchain.md">Details</a>.</td>
+</tr>
+<tr>
+<td><code>tidy</code></td>
+<td><code>go mod tidy</code> output</td>
+<td><code>minimal</code> keeps existing <code>go.mod</code> requirements and <code>go.sum</code> lines and adds only what the update needs.</td>
+</tr>
+<tr>
+<td><code>directives</code></td>
+<td>plain <code>go run &lt;pkg&gt;</code></td>
+<td><code>extended</code> also rewrites <code>go run pkg@version</code>, <code>go tool pkg</code> and <code>mockgen</code> import paths on a major bump.</td>
+</tr>
+<tr>
+<td><code>cgo</code></td>
+<td><code>false</code></td>
+<td>Build with a C compiler during verification.</td>
+</tr>
+<tr>
+<td><code>private-modules</code></td>
+<td>none</td>
+<td>Patterns (such as <code>example.com/team/*</code>) kept out of the public checksum database. At most 20; each must name a host.</td>
+</tr>
+<tr>
+<td><code>security-pseudo-versions</code></td>
+<td><code>false</code></td>
+<td>Propose a commit when an advisory has no release that fixes it.</td>
+</tr>
+<tr>
+<td><code>security-from-pseudo-versions</code></td>
+<td><code>false</code></td>
+<td>Move a dependency pinned to a commit onto the release that fixes its advisory.</td>
+</tr>
+<tr>
+<td><code>from-pseudo-versions</code></td>
+<td><code>false</code></td>
+<td>Move a dependency pinned to a commit onto the first release made after it.</td>
+</tr>
+<tr>
+<td><code>security-bypass</code></td>
+<td><code>[]</code></td>
+<td>What a security pull request may skip besides the cooldown: <code>open-pull-requests-limit</code>, <code>schedule</code>.</td>
+</tr>
+<tr>
+<td><code>security-bypass-severity</code></td>
+<td>any</td>
+<td>Bypass only for <code>low</code>, <code>moderate</code>, <code>high</code> or <code>critical</code> advisories as listed.</td>
+</tr>
+<tr>
+<td><code>security-bypass-limit-per-advisory</code></td>
+<td><code>0</code> (no cap)</td>
+<td>Most pull requests one advisory may open over the limit.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="regex-only"><code>regex</code> only</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files</code></td>
+<td>Glob patterns of files to read. Required.</td>
+</tr>
+<tr>
+<td><code>patterns</code></td>
+<td>RE2 expressions with a <code>(?P&lt;version&gt;...)</code> group. Required.</td>
+</tr>
+<tr>
+<td><code>package</code></td>
+<td>Go module path, when a pattern has no <code>(?P&lt;name&gt;...)</code> group.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ripple-config-example"><code>ripple config example</code></h2>
+<p>The command prints a valid file to start from. In v0.4.0 it does not show every key, and its
+comment names only <code>gomod</code> and <code>regex</code>; the tables above are complete.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/guides/">&larr; Guides</a></span>
+      <span><a href="/server/">Running the server &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. ripple is not affiliated with GitHub or the Go project.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/ripple">Source</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/ripple/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

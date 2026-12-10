@@ -4,6 +4,8 @@ An event-driven dependency updater for GitHub. ripple watches the Go module feed
 which repositories import the package that just released, and opens a pull request in those
 repositories only.
 
+Documentation: <https://ripple.taumatix.dev>
+
 **Status: v0.4.0.** Go modules only (plus a generic regex manager). See [ROADMAP.md](ROADMAP.md).
 
 ## Why it is different

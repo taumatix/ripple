@@ -1,0 +1,11 @@
+version: 1
+updates:
+  - ecosystem: gomod
+    ignore:
+      - dependency: github.com/legacy/*      # never update these
+      - dependency: github.com/foo/bar
+        update-types: [major]                # minor and patch only
+    groups:
+      aws:                                   # one pull request for all of them
+        patterns: ["github.com/aws/*"]
+    automerge: patch

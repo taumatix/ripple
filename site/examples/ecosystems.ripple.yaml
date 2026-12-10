@@ -1,0 +1,7 @@
+version: 1
+updates:
+  - ecosystem: gomod          # keep it, or Go modules stop being updated
+  - ecosystem: github-actions
+  - ecosystem: docker
+  - ecosystem: npm
+    directory: /web

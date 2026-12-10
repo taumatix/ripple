@@ -1,0 +1,10 @@
+version: 1
+open-pull-requests-limit: 3
+updates:
+  - ecosystem: gomod
+    cooldown: 7d
+    schedule:
+      days: [mon, tue]
+      from: "22:00"
+      to: "05:00"
+      timezone: Europe/Paris

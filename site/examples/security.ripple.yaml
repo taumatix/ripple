@@ -1,0 +1,5 @@
+version: 1
+updates:
+  - ecosystem: gomod
+    security-bypass: [open-pull-requests-limit, schedule]
+    security-bypass-severity: [high, critical]

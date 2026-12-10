@@ -2,6 +2,21 @@
 
 Ordered by how much each entry limits real deployments. The top is next.
 
+338. **Release the fix for the binary committed into pull requests.** Symptom: v0.4.0 commits the compiled executable
+    into a Go update pull request, and with `automerge` on it can reach the default branch. Trigger: a repository whose
+    only package is `package main`, with no `.gitignore` line for the binary. Reproduced with the v0.4.0 binary against
+    the fake GitHub (a `.gitignore` entry avoids it). Fixed on `main`, unreleased; worth a patch release of its own
+    without waiting for the next scheduled one.
+339. **Release the `bwrap` sandbox fix.** Symptom: in v0.4.0 `go` refuses to run under `RIPPLE_SANDBOX=bwrap`, and under
+    `auto` on Linux, which picks it. Trigger: either setting on Linux. Established by reading v0.4.0's
+    `docs/sandbox.md` and the changelog; not run. Fixed on `main`, unreleased; `docker` and `podman` are the
+    workaround.
+340. **A first scan with a newer major proposes nothing on the current line.** Symptom: a repository on `m` v1.0 with
+    `m` v1.2 and `m/v2` published gets only the major pull request; if it ignores majors it gets nothing until v1
+    releases again. Trigger: backfill of a newly seen Go dependency (`backfillTarget` in `internal/engine/backfill.go`
+    keeps one newest candidate, then applies the ignore rules). The major-only pull request was reproduced with v0.4.0
+    against the fake GitHub; the ignored-major case is from reading the code.
+
 
 Platforms (code hosts). The goal is the whole list Renovate supports, each behind the one `Platform`
 interface, each with the same test: a push or release event leads to exactly one PR in
@@ -521,3 +536,7 @@ Everything else:
 323. **Maven: the parent moved, the managed versions with it.** Bumping `spring-boot-starter-parent` changes every
     managed dependency version silently (`TestRealtoolMavenParent` shows slf4j-api moving). The PR body should say so,
     and the cooldown check could look at the managed set; today only the one version line is described.
+341. **`go generate ./...` fails in this repository.** Symptom: it exits non-zero, after the website has been written.
+    Trigger: `//go:generate` lines at column 1 inside test fixture strings (`internal/e2e/major_test.go`,
+    `internal/manager/manager_test.go`), which `go generate` runs as directives. Reproduced with
+    `go generate -n ./...` (`command "dot" multiply defined`). Affects contributors only.

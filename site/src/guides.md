@@ -99,7 +99,7 @@ the repository says otherwise:
 
 Older advisories count too: when a scan meets a dependency it has not checked yet, ripple asks
 OSV about that version. The full rules are in
-[docs/osv.md](https://github.com/taumatix/ripple/blob/v0.4.0/docs/osv.md).
+[docs/osv.md](https://github.com/taumatix/ripple/blob/v0.5.0/docs/osv.md).
 
 ## Update more than Go modules
 
@@ -111,18 +111,18 @@ updated.
 
 | `ecosystem` | Reads | Details |
 |---|---|---|
-| `gomod` | `go.mod` | this page; [toolchain lines](https://github.com/taumatix/ripple/blob/v0.4.0/docs/go-toolchain.md) |
-| `github-actions` | workflow and action files | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/github-actions.md) |
-| `docker` | Dockerfiles, Compose, Kubernetes, Kustomize, Helm values | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/docker.md) |
-| `npm` | `package.json` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/npm.md) |
-| `cargo` | `Cargo.toml` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/cargo.md) |
-| `pip` | requirements files, `pyproject.toml`, `Pipfile`, `setup.cfg` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/pip.md) |
-| `helm` | `Chart.yaml`, `requirements.yaml` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/helm.md) |
-| `bundler` | `Gemfile` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/bundler.md) |
-| `composer` | `composer.json` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/composer.md) |
-| `nuget` | project files, `Directory.Packages.props` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/nuget.md) |
-| `maven` | `pom.xml` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/maven.md) |
-| `terraform` | `*.tf` | [docs](https://github.com/taumatix/ripple/blob/v0.4.0/docs/terraform.md) |
+| `gomod` | `go.mod` | this page; [toolchain lines](https://github.com/taumatix/ripple/blob/v0.5.0/docs/go-toolchain.md) |
+| `github-actions` | workflow and action files | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/github-actions.md) |
+| `docker` | Dockerfiles, Compose, Kubernetes, Kustomize, Helm values | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/docker.md) |
+| `npm` | `package.json` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/npm.md) |
+| `cargo` | `Cargo.toml` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/cargo.md) |
+| `pip` | requirements files, `pyproject.toml`, `Pipfile`, `setup.cfg` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/pip.md) |
+| `helm` | `Chart.yaml`, `requirements.yaml` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/helm.md) |
+| `bundler` | `Gemfile` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/bundler.md) |
+| `composer` | `composer.json` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/composer.md) |
+| `nuget` | project files, `Directory.Packages.props` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/nuget.md) |
+| `maven` | `pom.xml` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/maven.md) |
+| `terraform` | `*.tf` | [docs](https://github.com/taumatix/ripple/blob/v0.5.0/docs/terraform.md) |
 
 Each reads only the version forms it can rewrite with certainty and skips the rest, so check the
 linked page for your style of pinning. Only Go modules come from a release feed. The others are

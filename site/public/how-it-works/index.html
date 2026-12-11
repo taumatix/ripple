@@ -63,6 +63,8 @@
 <p>When the App is installed, or a push to the default branch changes a file ripple reads, it clones
 the repository and records which file requires which package at which version. That table,
 read backwards, answers the one question a release raises: who uses this?</p>
+<p>A webhook can get lost, so ripple also polls default branch heads (on github.com and GHES every
+10 minutes) and scans a repository whose head moved. Bitbucket and Azure DevOps are not polled.</p>
 <p>A Go module is indexed by its path without the major suffix, so a release of <code>.../v3</code> finds
 repositories still on <code>.../v2</code>.</p>
 <h2 id="from-a-release-to-a-pull-request">From a release to a pull request</h2>

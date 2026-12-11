@@ -4,6 +4,15 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-11
+
+A repository whose only package is `package main` no longer gets the compiled binary committed into its pull requests.
+A push whose webhook never arrived is now found by polling default branch heads on GitHub, GHES, GitLab, Gitea, Forgejo,
+Gerrit, SCM-Manager and CodeCommit. The polling is on by default and spends API requests.
+`RIPPLE_SANDBOX=bwrap`, and `auto` on Linux, now work. On Gitea and Forgejo, missing labels are created and superseded
+pull requests are closed. The opt-in NuGet, Maven, Bundler, Composer and Terraform managers read more version forms.
+No `.ripple.yaml` key or environment variable was removed, and there is no migration to run.
+
 - Bundler: `TestRealtoolBundlerThreeSegment` asks real `bundle lock` what `~> 2.2.4` locks (a 2.2 rack) and that the edited `~> 3.1.0` locks a 3.1 rack; the form was read before but never asked of the tool. No behaviour change.
 
 - Helm: `TestRealtoolHelmTilde` asks real `helm dependency update` what `~v3.11.0` locks (a 3.11 chart) and that ripple's edited `~v3.12.0` locks a 3.12 one; the form was read before but never asked of the tool. No behaviour change.

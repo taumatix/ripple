@@ -50,7 +50,5 @@ A repository needs no file to be updated. To change when and how, it adds a `.ri
   precedence.
 - It has **not yet run against real github.com** with an App token. Its tests use a stand-in
   written from GitHub's documentation.
-- In v0.4.0, a repository whose only package is `package main` gets the compiled binary committed
-  into its Go update pull requests. [Add it to `.gitignore`](/limits/#known-bugs-in-v040) first.
 
 [Getting started](/getting-started/) takes you from nothing to a first pull request.

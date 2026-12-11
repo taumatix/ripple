@@ -1,30 +1,27 @@
-## Known bugs in v0.4.0
+## Known bugs in v0.5.0
 
-**A compiled binary lands in the pull request.** When a repository's only package is
-`package main`, the verification `go build ./...` writes the executable into the checkout, and
-ripple commits it with the update. Add it to `.gitignore` before installing the App:
+**DynamoDB counts dependents short** when many repositories register the same package for the
+first time at once (36 of 150 on DynamoDB Local). The index itself is complete, but the counter
+shards grow late until `ripple dynamodb recount` repairs the counts.
 
-```text
-/mytool
-```
+**`from-pseudo-versions` can propose a release that lacks your commit.** It compares publish
+times only. The pull request says to check, and is never auto-merged.
 
-The fix is on `main` and not yet released.
-
-**`RIPPLE_SANDBOX=bwrap` does not work,** and neither does `auto` on Linux, which picks it. Use
-`docker` or `podman`. The fix is not yet released.
-
-**On Gitea and Forgejo, labels that do not exist are dropped** rather than created. Fixed on
-`main`, not yet released.
-
-**`RIPPLE_REGISTRY_HUB_NEWEST` saves nothing.** It always falls back to the ordinary registry
-list, with correct results. Fixed on `main`, not yet released.
+**NuGet central package management:** when a project file's `PackageVersion Update` overrides a
+version in `Directory.Packages.props`, ripple still edits the overridden line, which changes
+nothing.
 
 ## Not tested against the real service
 
 - **github.com.** Reading Action tags has run against it. Everything that needs an App token
-  (opening pull requests, labels, issues, auto-merge, receiving webhooks) has only run against a
-  stand-in written from GitHub's documentation.
-- **Every other code host,** as of v0.4.0.
+  (opening pull requests, labels, issues, auto-merge, receiving webhooks, head polling) has only
+  run against a stand-in written from GitHub's documentation.
+- **GitHub Enterprise Server, Bitbucket Cloud, Bitbucket Data Center, Azure DevOps and AWS
+  CodeCommit.**
+
+Gitea, Forgejo, GitLab, Gerrit and SCM-Manager run against real servers in ripple's CI; each
+host's page under [docs](https://github.com/taumatix/ripple/tree/v0.5.0/docs) lists what that
+does not cover.
 
 Try it on a repository where a wrong pull request costs you little.
 
@@ -35,8 +32,8 @@ Try it on a repository where a wrong pull request costs you little.
   nothing until v1 releases again.
 - **A dependency pinned to a commit** (a pseudo-version) is left alone unless you opt in.
 - **Prereleases** are not proposed to a dependency on a release.
-- **A missed push webhook** leaves the index stale until another push. v0.4.0 does not poll
-  GitHub for changes.
+- **A missed push webhook** on Bitbucket or Azure DevOps leaves the index stale until another
+  push. The other hosts are also polled for moved default branches.
 - **Other ecosystems** skip version forms they cannot rewrite with certainty, such as many ranges.
   `setup.py` is never read.
 

@@ -259,7 +259,7 @@ Repository files cannot set any URL.</p>
 </table></div>
 <p>Several servers can share a Postgres or DynamoDB store. One of them polls each source, and a
 lease keeps two from working on the same repository. Set <code>RIPPLE_REPLICA</code> to name them in logs;
-see <a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/replicas.md">docs/replicas.md</a>.</p>
+see <a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/replicas.md">docs/replicas.md</a>.</p>
 <h2 id="isolating-builds">Isolating builds</h2>
 <p><code>RIPPLE_SANDBOX</code> confines the <code>go</code> and <code>git</code> commands that touch a checkout. The default is
 <code>none</code>.</p>
@@ -268,14 +268,14 @@ see <a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/replicas.md">do
 <tr>
 <th>Value</th>
 <th>Platform</th>
-<th>In v0.4.0</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>docker</code>, <code>podman</code></td>
 <td>Linux, macOS</td>
-<td>Use these on Linux. Needs <code>RIPPLE_CONTAINER_IMAGE</code>, an image with <code>go</code> and <code>git</code>.</td>
+<td>Needs <code>RIPPLE_CONTAINER_IMAGE</code>, an image with <code>go</code> and <code>git</code>.</td>
 </tr>
 <tr>
 <td><code>container</code></td>
@@ -290,16 +290,18 @@ see <a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/replicas.md">do
 <tr>
 <td><code>bwrap</code>, and <code>auto</code> on Linux</td>
 <td>Linux</td>
-<td><strong>Does not work</strong>: <code>go</code> refuses to run.</td>
+<td>Needs bubblewrap and permission to create user namespaces. The container image does not include it.</td>
 </tr>
 </tbody>
 </table></div>
 <p>What each confines is described in
-<a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/sandbox.md">docs/sandbox.md</a>.</p>
+<a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/sandbox.md">docs/sandbox.md</a>.</p>
 <h2 id="other-code-hosts">Other code hosts</h2>
 <p>A host is off until its variables are set. Its webhooks go to <code>/webhook/&lt;name&gt;</code>, and its
-repositories are stored as <code>&lt;name&gt;:path</code>. In v0.4.0 <strong>none of these has been run against a real
-server</strong>; each was written from the vendor's documentation. Read its page before relying on it.</p>
+repositories are stored as <code>&lt;name&gt;:path</code>. Gitea, Forgejo, GitLab, Gerrit and SCM-Manager run
+against real servers in ripple's CI. <strong>GitHub Enterprise Server, Bitbucket Cloud, Bitbucket Data
+Center, Azure DevOps and CodeCommit have not been run against the real service.</strong> Read a host's
+page before relying on it.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -311,7 +313,7 @@ server</strong>; each was written from the vendor's documentation. Read its page
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-github-enterprise.md">GitHub Enterprise Server</a> as the only GitHub</td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-github-enterprise.md">GitHub Enterprise Server</a> as the only GitHub</td>
 <td>none</td>
 <td><code>RIPPLE_GITHUB_ENTERPRISE_URL</code></td>
 <td>where it has it</td>
@@ -323,49 +325,49 @@ server</strong>; each was written from the vendor's documentation. Read its page
 <td>where it has it</td>
 </tr>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gitlab.md">GitLab</a></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-gitlab.md">GitLab</a></td>
 <td><code>gitlab</code></td>
 <td><code>RIPPLE_GITLAB_TOKEN</code></td>
 <td>yes</td>
 </tr>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gitea.md">Gitea, Forgejo</a></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-gitea.md">Gitea, Forgejo</a></td>
 <td><code>gitea</code></td>
 <td><code>RIPPLE_GITEA_URL</code></td>
 <td>yes</td>
 </tr>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-bitbucket.md">Bitbucket Cloud</a></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-bitbucket.md">Bitbucket Cloud</a></td>
 <td><code>bitbucket</code></td>
 <td><code>RIPPLE_BITBUCKET_TOKEN</code></td>
 <td>only with a merge queue</td>
 </tr>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-bitbucketserver.md">Bitbucket Data Center</a></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-bitbucketserver.md">Bitbucket Data Center</a></td>
 <td><code>bitbucket-server</code></td>
 <td><code>RIPPLE_BITBUCKET_SERVER_URL</code></td>
 <td>yes</td>
 </tr>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-azuredevops.md">Azure DevOps</a></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-azuredevops.md">Azure DevOps</a></td>
 <td><code>azuredevops</code></td>
 <td><code>RIPPLE_AZUREDEVOPS_ORG</code>, <code>_PAT</code></td>
 <td>yes</td>
 </tr>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gerrit.md">Gerrit</a></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-gerrit.md">Gerrit</a></td>
 <td><code>gerrit</code></td>
 <td><code>RIPPLE_GERRIT_URL</code></td>
 <td>no</td>
 </tr>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-codecommit.md">AWS CodeCommit</a></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-codecommit.md">AWS CodeCommit</a></td>
 <td><code>codecommit</code></td>
 <td><code>RIPPLE_CODECOMMIT_REGIONS</code></td>
 <td>no</td>
 </tr>
 <tr>
-<td><a href="https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-scmmanager.md">SCM-Manager</a></td>
+<td><a href="https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-scmmanager.md">SCM-Manager</a></td>
 <td><code>scm-manager</code></td>
 <td><code>RIPPLE_SCMMANAGER_TOKEN</code></td>
 <td>no</td>

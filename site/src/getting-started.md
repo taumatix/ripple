@@ -17,14 +17,14 @@ go install github.com/taumatix/ripple/cmd/ripple@latest
 ripple version
 ```
 
-For v0.4.0 that prints `ripple v0.4.0`. The module asks for Go 1.27.1; an older `go` command
+For v0.5.0 that prints `ripple v0.5.0`. The module asks for Go 1.27.1; an older `go` command
 downloads it unless `GOTOOLCHAIN` is `local`.
 
 There are two other ways to get the same release:
 
-- the image `ghcr.io/taumatix/ripple:v0.4.0` (the tag has the `v`, and there is no `latest`);
+- the image `ghcr.io/taumatix/ripple:v0.5.0` (the tag has the `v`, and there is no `latest`);
 - archives for Linux, macOS and Windows with `SHA256SUMS` on the
-  [release page](https://github.com/taumatix/ripple/releases/tag/v0.4.0).
+  [release page](https://github.com/taumatix/ripple/releases/tag/v0.5.0).
 
 ## Create the GitHub App
 
@@ -71,7 +71,7 @@ docker run -p 8080:8080 \
   -e RIPPLE_GITHUB_APP_ID -e RIPPLE_WEBHOOK_SECRET \
   -e RIPPLE_STORE -e RIPPLE_POSTGRES_DSN \
   -e RIPPLE_GITHUB_KEY_FILE=/secrets/app.pem \
-  ghcr.io/taumatix/ripple:v0.4.0
+  ghcr.io/taumatix/ripple:v0.5.0
 ```
 
 The container runs as user 10001, which has to be able to read the key file.
@@ -81,10 +81,7 @@ restart forgets every repository until GitHub sends another event for it.
 
 ## Install the App on one repository
 
-Start with one. Before installing, check whether its only package is `package main`. If so,
-add the binary's name to `.gitignore`, because [v0.4.0 would commit it](/limits/#known-bugs-in-v040).
-
-Install the App on that repository once the server is up. ripple clones it, reads its `go.mod`
+Start with one. Install the App on it once the server is up. ripple clones it, reads its `go.mod`
 files and asks the module proxy for newer versions, so you can get pull requests right away,
 without waiting for a release. The log shows:
 

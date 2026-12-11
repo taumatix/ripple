@@ -58,27 +58,27 @@
   </aside>
   <article class="content">
     <h1>Limits and stability</h1>
-    <nav class="toc" aria-label="On this page"><a href="#known-bugs-in-v040">Known bugs in v0.4.0</a><a href="#not-tested-against-the-real-service">Not tested against the real service</a><a href="#updates-you-might-expect-and-will-not-get">Updates you might expect and will not get</a><a href="#security">Security</a><a href="#versions">Versions</a><a href="#what-it-is-built-against">What it is built against</a></nav>
-    <h2 id="known-bugs-in-v040">Known bugs in v0.4.0</h2>
-<p><strong>A compiled binary lands in the pull request.</strong> When a repository's only package is
-<code>package main</code>, the verification <code>go build ./...</code> writes the executable into the checkout, and
-ripple commits it with the update. Add it to <code>.gitignore</code> before installing the App:</p>
-<pre><code class="language-text">/mytool
-</code></pre>
-<p>The fix is on <code>main</code> and not yet released.</p>
-<p><strong><code>RIPPLE_SANDBOX=bwrap</code> does not work,</strong> and neither does <code>auto</code> on Linux, which picks it. Use
-<code>docker</code> or <code>podman</code>. The fix is not yet released.</p>
-<p><strong>On Gitea and Forgejo, labels that do not exist are dropped</strong> rather than created. Fixed on
-<code>main</code>, not yet released.</p>
-<p><strong><code>RIPPLE_REGISTRY_HUB_NEWEST</code> saves nothing.</strong> It always falls back to the ordinary registry
-list, with correct results. Fixed on <code>main</code>, not yet released.</p>
+    <nav class="toc" aria-label="On this page"><a href="#known-bugs-in-v050">Known bugs in v0.5.0</a><a href="#not-tested-against-the-real-service">Not tested against the real service</a><a href="#updates-you-might-expect-and-will-not-get">Updates you might expect and will not get</a><a href="#security">Security</a><a href="#versions">Versions</a><a href="#what-it-is-built-against">What it is built against</a></nav>
+    <h2 id="known-bugs-in-v050">Known bugs in v0.5.0</h2>
+<p><strong>DynamoDB counts dependents short</strong> when many repositories register the same package for the
+first time at once (36 of 150 on DynamoDB Local). The index itself is complete, but the counter
+shards grow late until <code>ripple dynamodb recount</code> repairs the counts.</p>
+<p><strong><code>from-pseudo-versions</code> can propose a release that lacks your commit.</strong> It compares publish
+times only. The pull request says to check, and is never auto-merged.</p>
+<p><strong>NuGet central package management:</strong> when a project file's <code>PackageVersion Update</code> overrides a
+version in <code>Directory.Packages.props</code>, ripple still edits the overridden line, which changes
+nothing.</p>
 <h2 id="not-tested-against-the-real-service">Not tested against the real service</h2>
 <ul>
 <li><strong>github.com.</strong> Reading Action tags has run against it. Everything that needs an App token
-(opening pull requests, labels, issues, auto-merge, receiving webhooks) has only run against a
-stand-in written from GitHub's documentation.</li>
-<li><strong>Every other code host,</strong> as of v0.4.0.</li>
+(opening pull requests, labels, issues, auto-merge, receiving webhooks, head polling) has only
+run against a stand-in written from GitHub's documentation.</li>
+<li><strong>GitHub Enterprise Server, Bitbucket Cloud, Bitbucket Data Center, Azure DevOps and AWS
+CodeCommit.</strong></li>
 </ul>
+<p>Gitea, Forgejo, GitLab, Gerrit and SCM-Manager run against real servers in ripple's CI; each
+host's page under <a href="https://github.com/taumatix/ripple/tree/v0.5.0/docs">docs</a> lists what that
+does not cover.</p>
 <p>Try it on a repository where a wrong pull request costs you little.</p>
 <h2 id="updates-you-might-expect-and-will-not-get">Updates you might expect and will not get</h2>
 <ul>
@@ -87,8 +87,8 @@ you get the major bump and no pull request for v1.2. If that repository ignores 
 nothing until v1 releases again.</li>
 <li><strong>A dependency pinned to a commit</strong> (a pseudo-version) is left alone unless you opt in.</li>
 <li><strong>Prereleases</strong> are not proposed to a dependency on a release.</li>
-<li><strong>A missed push webhook</strong> leaves the index stale until another push. v0.4.0 does not poll
-GitHub for changes.</li>
+<li><strong>A missed push webhook</strong> on Bitbucket or Azure DevOps leaves the index stale until another
+push. The other hosts are also polled for moved default branches.</li>
 <li><strong>Other ecosystems</strong> skip version forms they cannot rewrite with certainty, such as many ranges.
 <code>setup.py</code> is never read.</li>
 </ul>

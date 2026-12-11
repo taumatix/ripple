@@ -38,7 +38,7 @@ files exist, `.ripple.yaml` is used and the other is ignored.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `go-toolchain` | off | `toolchain` keeps the `toolchain` line on supported patches; `directive` also raises the `go` line once its release is unsupported. [Details](https://github.com/taumatix/ripple/blob/v0.4.0/docs/go-toolchain.md). |
+| `go-toolchain` | off | `toolchain` keeps the `toolchain` line on supported patches; `directive` also raises the `go` line once its release is unsupported. [Details](https://github.com/taumatix/ripple/blob/v0.5.0/docs/go-toolchain.md). |
 | `tidy` | `go mod tidy` output | `minimal` keeps existing `go.mod` requirements and `go.sum` lines and adds only what the update needs. |
 | `directives` | plain `go run <pkg>` | `extended` also rewrites `go run pkg@version`, `go tool pkg` and `mockgen` import paths on a major bump. |
 | `cgo` | `false` | Build with a C compiler during verification. |
@@ -60,5 +60,5 @@ files exist, `.ripple.yaml` is used and the other is ignored.
 
 ## `ripple config example`
 
-The command prints a valid file to start from. In v0.4.0 it does not show every key, and its
+The command prints a valid file to start from. In v0.5.0 it does not show every key, and its
 comment names only `gomod` and `regex`; the tables above are complete.

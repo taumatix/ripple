@@ -66,41 +66,43 @@ Repository files cannot set any URL.
 
 Several servers can share a Postgres or DynamoDB store. One of them polls each source, and a
 lease keeps two from working on the same repository. Set `RIPPLE_REPLICA` to name them in logs;
-see [docs/replicas.md](https://github.com/taumatix/ripple/blob/v0.4.0/docs/replicas.md).
+see [docs/replicas.md](https://github.com/taumatix/ripple/blob/v0.5.0/docs/replicas.md).
 
 ## Isolating builds
 
 `RIPPLE_SANDBOX` confines the `go` and `git` commands that touch a checkout. The default is
 `none`.
 
-| Value | Platform | In v0.4.0 |
+| Value | Platform | Notes |
 |---|---|---|
-| `docker`, `podman` | Linux, macOS | Use these on Linux. Needs `RIPPLE_CONTAINER_IMAGE`, an image with `go` and `git`. |
+| `docker`, `podman` | Linux, macOS | Needs `RIPPLE_CONTAINER_IMAGE`, an image with `go` and `git`. |
 | `container` | macOS 26, Apple silicon | Apple's runtime; needs the image too. |
 | `seatbelt` | macOS | Uses `sandbox-exec`. |
-| `bwrap`, and `auto` on Linux | Linux | **Does not work**: `go` refuses to run. |
+| `bwrap`, and `auto` on Linux | Linux | Needs bubblewrap and permission to create user namespaces. The container image does not include it. |
 
 What each confines is described in
-[docs/sandbox.md](https://github.com/taumatix/ripple/blob/v0.4.0/docs/sandbox.md).
+[docs/sandbox.md](https://github.com/taumatix/ripple/blob/v0.5.0/docs/sandbox.md).
 
 ## Other code hosts
 
 A host is off until its variables are set. Its webhooks go to `/webhook/<name>`, and its
-repositories are stored as `<name>:path`. In v0.4.0 **none of these has been run against a real
-server**; each was written from the vendor's documentation. Read its page before relying on it.
+repositories are stored as `<name>:path`. Gitea, Forgejo, GitLab, Gerrit and SCM-Manager run
+against real servers in ripple's CI. **GitHub Enterprise Server, Bitbucket Cloud, Bitbucket Data
+Center, Azure DevOps and CodeCommit have not been run against the real service.** Read a host's
+page before relying on it.
 
 | Host | `<name>` | Turned on by | Auto-merge |
 |---|---|---|---|
-| [GitHub Enterprise Server](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-github-enterprise.md) as the only GitHub | none | `RIPPLE_GITHUB_ENTERPRISE_URL` | where it has it |
+| [GitHub Enterprise Server](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-github-enterprise.md) as the only GitHub | none | `RIPPLE_GITHUB_ENTERPRISE_URL` | where it has it |
 | A second GitHub | `ghes` | `RIPPLE_GHES_URL` and App settings | where it has it |
-| [GitLab](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gitlab.md) | `gitlab` | `RIPPLE_GITLAB_TOKEN` | yes |
-| [Gitea, Forgejo](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gitea.md) | `gitea` | `RIPPLE_GITEA_URL` | yes |
-| [Bitbucket Cloud](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-bitbucket.md) | `bitbucket` | `RIPPLE_BITBUCKET_TOKEN` | only with a merge queue |
-| [Bitbucket Data Center](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-bitbucketserver.md) | `bitbucket-server` | `RIPPLE_BITBUCKET_SERVER_URL` | yes |
-| [Azure DevOps](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-azuredevops.md) | `azuredevops` | `RIPPLE_AZUREDEVOPS_ORG`, `_PAT` | yes |
-| [Gerrit](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-gerrit.md) | `gerrit` | `RIPPLE_GERRIT_URL` | no |
-| [AWS CodeCommit](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-codecommit.md) | `codecommit` | `RIPPLE_CODECOMMIT_REGIONS` | no |
-| [SCM-Manager](https://github.com/taumatix/ripple/blob/v0.4.0/docs/platform-scmmanager.md) | `scm-manager` | `RIPPLE_SCMMANAGER_TOKEN` | no |
+| [GitLab](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-gitlab.md) | `gitlab` | `RIPPLE_GITLAB_TOKEN` | yes |
+| [Gitea, Forgejo](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-gitea.md) | `gitea` | `RIPPLE_GITEA_URL` | yes |
+| [Bitbucket Cloud](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-bitbucket.md) | `bitbucket` | `RIPPLE_BITBUCKET_TOKEN` | only with a merge queue |
+| [Bitbucket Data Center](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-bitbucketserver.md) | `bitbucket-server` | `RIPPLE_BITBUCKET_SERVER_URL` | yes |
+| [Azure DevOps](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-azuredevops.md) | `azuredevops` | `RIPPLE_AZUREDEVOPS_ORG`, `_PAT` | yes |
+| [Gerrit](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-gerrit.md) | `gerrit` | `RIPPLE_GERRIT_URL` | no |
+| [AWS CodeCommit](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-codecommit.md) | `codecommit` | `RIPPLE_CODECOMMIT_REGIONS` | no |
+| [SCM-Manager](https://github.com/taumatix/ripple/blob/v0.5.0/docs/platform-scmmanager.md) | `scm-manager` | `RIPPLE_SCMMANAGER_TOKEN` | no |
 
 ## HTTP endpoints
 

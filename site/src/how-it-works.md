@@ -4,6 +4,9 @@ When the App is installed, or a push to the default branch changes a file ripple
 the repository and records which file requires which package at which version. That table,
 read backwards, answers the one question a release raises: who uses this?
 
+A webhook can get lost, so ripple also polls default branch heads (on github.com and GHES every
+10 minutes) and scans a repository whose head moved. Bitbucket and Azure DevOps are not polled.
+
 A Go module is indexed by its path without the major suffix, so a release of `.../v3` finds
 repositories still on `.../v2`.
 

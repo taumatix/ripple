@@ -6,7 +6,7 @@ repositories only.
 
 Documentation: <https://ripple.taumatix.dev>
 
-**Status: v0.4.0.** Go modules by default; a repository can also opt in to GitHub Actions, Docker, npm, Cargo, pip, Helm,
+**Status: v0.5.0.** Go modules by default; a repository can also opt in to GitHub Actions, Docker, npm, Cargo, pip, Helm,
 Bundler, Composer, NuGet, Maven, Terraform and a regex manager. See [ROADMAP.md](ROADMAP.md).
 ripple has not yet opened a pull request on real github.com: everything that needs an App token is tested
 against a stand-in only ([UPSTREAM.md](UPSTREAM.md)).
@@ -32,13 +32,13 @@ on the roadmap as opt-in extras that can never change a plain file's meaning.
 ## Install
 
 ```sh
-go install github.com/taumatix/ripple/cmd/ripple@v0.4.0   # needs git on PATH
-ripple version                                              # prints: ripple v0.4.0
+go install github.com/taumatix/ripple/cmd/ripple@v0.5.0   # needs git on PATH
+ripple version                                              # prints: ripple v0.5.0
 ```
 
-Or build the container from a checkout: `git clone --branch v0.4.0 https://github.com/taumatix/ripple && docker build -t ripple ripple`.
+Or build the container from a checkout: `git clone --branch v0.5.0 https://github.com/taumatix/ripple && docker build -t ripple ripple`.
 Each release also publishes static binaries (linux, macOS and Windows) on its GitHub release page and a
-multi-arch image, `ghcr.io/taumatix/ripple:<version>`. The image's GHCR package answered an anonymous `docker pull` for v0.3.0; `go install` needs only a tag.
+multi-arch image, `ghcr.io/taumatix/ripple:<version>`. The image's GHCR package is public (checked with v0.4.0); `go install` needs only a tag.
 The binary also needs the `go` toolchain on `PATH` at runtime to verify
 major-version updates; the Dockerfile includes it.
 
@@ -228,8 +228,7 @@ Releases are stored only for packages that have dependents.
 ## Known limitations and security model
 
 ripple runs `git` and `go` on repositories it does not trust. **By default there is no OS-level sandbox**;
-`RIPPLE_SANDBOX` adds one ([docs/sandbox.md](docs/sandbox.md); in v0.4.0 `bwrap`, and so `auto` on Linux, does not
-work). Without it, what exists is: a scrubbed environment (no inherited secrets, `GOENV=off`, `GOTOOLCHAIN=local`,
+`RIPPLE_SANDBOX` adds one ([docs/sandbox.md](docs/sandbox.md)). Without it, what exists is: a scrubbed environment (no inherited secrets, `GOENV=off`, `GOTOOLCHAIN=local`,
 `GOWORK=off`, `GOVCS=*:off`, an allowlist of five `go` commands (`go work sync` only for a workspace inside the checkout)), the installation token fetched fresh for each network git command and kept out of
 the build, and, before any `go` process starts, a refusal to run in a checkout where a `go.mod`,
 `go.sum`, `go.work` or `.go` file is a symbolic link, or where a `replace` directive points at an
@@ -248,7 +247,8 @@ the queue. Installations take turns for `RIPPLE_EVENT_WORKERS` (default 4) worke
 stored backlog is capped at `RIPPLE_EVENT_BACKLOG` (default 10000) events overall and
 `RIPPLE_EVENT_INSTALLATION_BACKLOG` (default 1000) per installation, one event per repo named in a delivery;
 past a cap the receiver answers 503 and stores nothing, and GitHub does not redeliver by itself, so that
-delivery is lost unless redelivered from the App's Recent Deliveries page. A failing event is retried
+delivery is lost unless redelivered from the App's Recent Deliveries page (a lost push is also found by
+[head polling](docs/platform-github-enterprise.md#head-polling-githubcom-and-ghes)). A failing event is retried
 3 times with backoff, then logged (`event failed; dead-lettered`) and kept dead, with its last error, attempt
 count and times, for `RIPPLE_EVENT_DEAD_RETENTION` (default 30d), after which it is purged. Dead events are
 not work, so they do not count against the backlog caps. `ripple events list` shows them, `ripple events

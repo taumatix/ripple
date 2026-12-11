@@ -123,8 +123,9 @@ updates:
   the file is fixed) and loses it once the file parses. GitHub only.
 - `backfill-new-dependencies` (default `true`): a repo that starts importing a module only hears about
   releases published afterwards, so when a scan finds a dependency the repo did not have, ripple compares it
-  with the newest release already stored from the feed, for its own module path and for the next three majors
-  on the same line (so a repo that starts on `m` is brought to `m/v2` when that exists), and opens a normal job
+  with the releases already stored from the feed, for its own module path and for the next three majors
+  on the same line, and opens a normal job for the newest update inside its major and one for the newest later
+  major (so a repo that starts on `m` is offered both the latest `m` and `m/v2`)
   when the repo is behind. A module nobody else imports has no stored release; for those ripple asks the
   module proxy (`RIPPLE_GOPROXY`) for its latest, at most 20 requests per scan. The job obeys the same
   cooldown, schedule, ignore rules, PR limit and verification as any other. At most 10 jobs are created per

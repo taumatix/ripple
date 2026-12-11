@@ -14,7 +14,7 @@ files exist, `.ripple.yaml` is used and the other is ignored.
 | `version` | `1` | Schema version. Only `1` exists. |
 | `open-pull-requests-limit` | server's (5) | Most ripple pull requests open at once. Can only lower the server's. |
 | `close-superseded-pull-requests` | `true` | Close ripple's own untouched pull request when a newer version gets one. |
-| `backfill-new-dependencies` | `true` | When a scan finds a new Go dependency, propose the newest release without waiting for the next one. |
+| `backfill-new-dependencies` | `true` | When a scan finds a new Go dependency, propose the newest release without waiting for the next one. Up to 0.5.0, a newer major hides the update inside your current one. |
 | `dependency-dashboard` | `false` | Keep an issue listing pending, deferred and failed updates. GitHub only. |
 | `updates` | one `gomod` entry | What to update. |
 

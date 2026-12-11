@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 
@@ -10,7 +11,7 @@ import (
 	"github.com/taumatix/ripple/internal/store"
 )
 
-// A newer major path on the same line that the feed already recorded is the backfill target:
+// A newer major path on the same line that the feed already recorded is a backfill target:
 // the repo gets the PR to the new path, not only a bump inside its own major.
 func TestBackfillLooksAcrossTheLineForANewerMajor(t *testing.T) {
 	forEach(t, func(t *testing.T, st store.Store) {
@@ -22,9 +23,8 @@ func TestBackfillLooksAcrossTheLineForANewerMajor(t *testing.T) {
 		}
 		e.importAll("example.com/maj")
 		e.tick()
-		prs := e.gh.PRs(backfillApp)
-		if len(prs) != 1 || !strings.Contains(prs[0].Title, "example.com/maj/v2") || !strings.HasSuffix(prs[0].Title, " v2.0.0") {
-			t.Fatalf("want one PR to example.com/maj/v2 v2.0.0, got %+v", prs)
+		if got := e.backfillTitles(); !slices.Contains(got, "[major] Update example.com/maj/v2 to v2.0.0") {
+			t.Fatalf("want a PR to example.com/maj/v2 v2.0.0, got %q", got)
 		}
 	})
 }
@@ -78,7 +78,7 @@ func TestBackfillLookupSkipsARetractedLatest(t *testing.T) {
 }
 
 // A module that skipped past the three near majors is found when RIPPLE_BACKFILL_MAJORS reaches
-// it: the proxy is asked path by path, and the PR goes to the newest major it knows.
+// it: the proxy is asked path by path, and the major PR goes to the newest major it knows.
 func TestBackfillFindsAFarMajorWhenTheProbeIsRaised(t *testing.T) {
 	forEach(t, func(t *testing.T, st store.Store) {
 		e := backfillEnv(t, st, "", "example.com/far")
@@ -87,9 +87,8 @@ func TestBackfillFindsAFarMajorWhenTheProbeIsRaised(t *testing.T) {
 		e.app.Engine.BackfillMajors = 8
 		e.importAll("example.com/far")
 		e.tick()
-		prs := e.gh.PRs(backfillApp)
-		if len(prs) != 1 || !strings.Contains(prs[0].Title, "example.com/far/v6") || !strings.HasSuffix(prs[0].Title, " v6.1.0") {
-			t.Fatalf("want one PR to example.com/far/v6 v6.1.0, got %+v", prs)
+		if got := e.backfillTitles(); !slices.Contains(got, "[major] Update example.com/far/v6 to v6.1.0") {
+			t.Fatalf("want a PR to example.com/far/v6 v6.1.0, got %q", got)
 		}
 	})
 }

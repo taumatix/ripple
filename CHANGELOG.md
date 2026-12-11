@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 
 ## [Unreleased]
 
+### Fixed
+
+- A repository that starts using a module with a newer major is now offered the update inside its own major too, not only the new major. If it ignores majors it used to get no pull request at all.
+
 ## [0.5.0] - 2026-12-11
 
 A repository whose only package is `package main` no longer gets the compiled binary committed into its pull requests.

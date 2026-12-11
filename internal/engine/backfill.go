@@ -50,9 +50,9 @@ type ReleaseLookup interface {
 }
 
 // backfill gives each dependency that is new to the repo (absent from prev), and each one
-// an earlier scan left unserved, the job a release of it would have got had the repo
-// imported it when the release came out. The newest release for the line that is an update
-// for the dependency is the target: the stored releases of its own path and of the next
+// an earlier scan left unserved, the jobs releases of it would have got had the repo
+// imported it when they came out. The targets are the newest update inside the major it is
+// on and the newest later major: from the stored releases of its own path and of the next
 // majors on the same line, and, for a module with no stored release at all, what the
 // optional Lookup finds (bounded per scan). The cooldown, schedule and ignore rules are
 // those of a fed release (decide), and the job key makes a rescan a no-op. What the bounds
@@ -113,24 +113,33 @@ func (e *Engine) backfill(ctx context.Context, repo string, cfg *config.Repo, pr
 			rest = todo[i:]
 			break
 		}
-		best, typ, err := e.backfillTarget(ctx, d, fromPseudoOptIn(cfg, d), &lookups, &proxy)
+		targets, err := e.backfillTargets(ctx, d, fromPseudoOptIn(cfg, d), &lookups, &proxy)
 		if err != nil {
 			return err
 		}
-		if best == nil {
-			continue
+		var wanted []model.Job
+		for _, t := range targets {
+			dec, ok := e.decide(rs, d, t.typ, t.rel.Time)
+			if !ok || !dec.Enabled {
+				continue
+			}
+			wanted = append(wanted, model.Job{
+				Key: model.JobKey(repo, d.Datasource, t.rel.Package, t.rel.Version), Repo: repo,
+				Datasource: d.Datasource, Package: t.rel.Package, Version: t.rel.Version,
+				ReleasedAt: t.rel.Time, State: model.JobPending, NotBefore: dec.NotBefore,
+			})
 		}
-		dec, ok := e.decide(rs, d, typ, best.Time)
-		if !ok || !dec.Enabled {
-			continue
+		// One dependency's jobs are made in one scan, or a limit of 1 would never get
+		// past the first.
+		if jobs > 0 && jobs+len(wanted) > limit {
+			rest = todo[i:]
+			break
 		}
-		jobs++
-		if _, err := e.Store.EnqueueJob(ctx, model.Job{
-			Key: model.JobKey(repo, d.Datasource, best.Package, best.Version), Repo: repo,
-			Datasource: d.Datasource, Package: best.Package, Version: best.Version,
-			ReleasedAt: best.Time, State: model.JobPending, NotBefore: dec.NotBefore,
-		}); err != nil {
-			return err
+		for _, j := range wanted {
+			jobs++
+			if _, err := e.Store.EnqueueJob(ctx, j); err != nil {
+				return err
+			}
 		}
 	}
 	var lines []string
@@ -148,10 +157,16 @@ func (e *Engine) backfill(ctx context.Context, repo string, cfg *config.Repo, pr
 	return nil
 }
 
-// backfillTarget picks the release d should be brought to: of the stored releases of its
-// own path and of the next majors on its line, the newest that is an update, falling back
-// to a Lookup only for a dependency whose own path has no stored release at all.
-func (e *Engine) backfillTarget(ctx context.Context, d model.Dependency, fromPseudo bool, lookups, proxy *int) (*model.Release, rules.UpdateType, error) {
+type backfillRelease struct {
+	rel *model.Release
+	typ rules.UpdateType
+}
+
+// backfillTargets picks the releases d should be brought to: of the stored releases of its
+// own path and of the next majors on its line, the newest minor or patch update and the
+// newest major one, falling back to a Lookup only for a dependency whose own path has no
+// stored release at all.
+func (e *Engine) backfillTargets(ctx context.Context, d model.Dependency, fromPseudo bool, lookups, proxy *int) ([]backfillRelease, error) {
 	paths := []string{d.Package}
 	if d.Datasource == model.DatasourceGo && d.Manager == "gomod" {
 		paths = append(paths, majorPaths(d.Package, e.backfillMajors())...)
@@ -170,7 +185,7 @@ func (e *Engine) backfillTarget(ctx context.Context, d model.Dependency, fromPse
 		*lookups++
 		rels, err := e.Store.ListReleases(ctx, d.Datasource, p)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		empty[p] = len(rels) == 0
 		cands = append(cands, rels...)
@@ -202,7 +217,7 @@ func (e *Engine) backfillTarget(ctx context.Context, d model.Dependency, fromPse
 		*lookups++
 		rels, err := e.Store.ListReleases(ctx, d.Datasource, p)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		if len(rels) > 0 {
 			cands = append(cands, rels...)
@@ -223,27 +238,35 @@ func (e *Engine) backfillTarget(ctx context.Context, d model.Dependency, fromPse
 		r.Package = p
 		cands = append(cands, r)
 	}
-	var best *model.Release
-	var bestTyp rules.UpdateType
+	var line, major backfillRelease
 	for i := range cands {
 		typ, ok := applicable(d, d.Datasource, cands[i].Package, cands[i].Version)
 		if !ok && fromPseudo {
 			// A pseudo-version moves to the first release that can contain it, not the newest.
 			if typ, ok = applicablePseudoRelease(d, cands[i].Package, cands[i].Version, cands[i].Time); ok &&
-				(best == nil || semver.Compare(cands[i].Version, best.Version) < 0) {
-				best, bestTyp = &cands[i], typ
+				(line.rel == nil || semver.Compare(cands[i].Version, line.rel.Version) < 0) {
+				line = backfillRelease{&cands[i], typ}
 			}
 			continue
 		}
 		if !ok {
 			continue
 		}
-		// The newest major wins, then the newest version within it.
-		if best == nil || semver.Compare(cands[i].Version, best.Version) > 0 {
-			best, bestTyp = &cands[i], typ
+		slot := &line
+		if typ == rules.Major {
+			slot = &major
+		}
+		if slot.rel == nil || semver.Compare(cands[i].Version, slot.rel.Version) > 0 {
+			*slot = backfillRelease{&cands[i], typ}
 		}
 	}
-	return best, bestTyp, nil
+	var out []backfillRelease
+	for _, t := range []backfillRelease{line, major} {
+		if t.rel != nil {
+			out = append(out, t)
+		}
+	}
+	return out, nil
 }
 
 func (e *Engine) backfillMajors() int {

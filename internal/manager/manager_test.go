@@ -229,6 +229,10 @@ func TestRegexRefusesRename(t *testing.T) {
 	}
 }
 
+// directives gives a fixture its `//go:generate` lines. They are written §generate in the source because
+// `go generate ./...` reads test files too and would run a directive that starts a line of a raw string.
+func directives(s string) string { return strings.ReplaceAll(s, "§generate", "//go:generate") }
+
 func TestRewriteImportsLiteral(t *testing.T) {
 	src := `package p
 
@@ -245,7 +249,7 @@ import (
 // github.com/a/b/v2 in a comment stays.
 var s = "github.com/a/b/v2"
 
-//go:generate go run github.com/a/b/v2/cmd/gen
+§generate go run github.com/a/b/v2/cmd/gen
 `
 	want := `package p
 
@@ -262,10 +266,10 @@ import (
 // github.com/a/b/v2 in a comment stays.
 var s = "github.com/a/b/v2"
 
-//go:generate go run github.com/a/b/v3/cmd/gen
+§generate go run github.com/a/b/v3/cmd/gen
 `
-	out, n, err := rewriteImports("p.go", []byte(src), "github.com/a/b/v2", "github.com/a/b/v3", nil)
-	if err != nil || n != 5 || string(out) != want {
+	out, n, err := rewriteImports("p.go", []byte(directives(src)), "github.com/a/b/v2", "github.com/a/b/v3", nil)
+	if err != nil || n != 5 || string(out) != directives(want) {
 		t.Fatalf("n=%d err=%v\n%s", n, err, out)
 	}
 }

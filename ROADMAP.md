@@ -520,7 +520,3 @@ Everything else:
 323. **Maven: the parent moved, the managed versions with it.** Bumping `spring-boot-starter-parent` changes every
     managed dependency version silently (`TestRealtoolMavenParent` shows slf4j-api moving). The PR body should say so,
     and the cooldown check could look at the managed set; today only the one version line is described.
-341. **`go generate ./...` fails in this repository.** Symptom: it exits non-zero, after the website has been written.
-    Trigger: `//go:generate` lines at column 1 inside test fixture strings (`internal/e2e/major_test.go`,
-    `internal/manager/manager_test.go`), which `go generate` runs as directives. Reproduced with
-    `go generate -n ./...` (`command "dot" multiply defined`). Affects contributors only.

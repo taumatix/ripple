@@ -488,36 +488,36 @@ func TestMajorSkipsUnparsableAndIgnoredDirs(t *testing.T) {
 }
 
 const (
-	genOld = `package main
+	genOldRaw = `package main
 
-//go:generate go run github.com/google/go-github/v60/github/dot -out gen.txt
-//go:generate -command dot go run github.com/google/go-github/v60/github/dot
-//go:generate go run github.com/google/go-github/v60/github/dot@latest
-//go:generate mockgen github.com/google/go-github/v60/github Client
-//go:generate go run ./local
+§generate go run github.com/google/go-github/v60/github/dot -out gen.txt
+§generate -command dot go run github.com/google/go-github/v60/github/dot
+§generate go run github.com/google/go-github/v60/github/dot@latest
+§generate mockgen github.com/google/go-github/v60/github Client
+§generate go run ./local
 
 // A directive inside a comment, a string or a raw string is not a directive:
 // //go:generate go run github.com/google/go-github/v60/github/dot
 var inString = "\n//go:generate go run github.com/google/go-github/v60/github/dot"
 
 var inRaw = ` + "`" + `
-//go:generate go run github.com/google/go-github/v60/github/dot
+§generate go run github.com/google/go-github/v60/github/dot
 ` + "`" + `
 `
-	genWant = `package main
+	genWantRaw = `package main
 
-//go:generate go run github.com/google/go-github/v61/github/dot -out gen.txt
-//go:generate -command dot go run github.com/google/go-github/v61/github/dot
-//go:generate go run github.com/google/go-github/v60/github/dot@latest
-//go:generate mockgen github.com/google/go-github/v60/github Client
-//go:generate go run ./local
+§generate go run github.com/google/go-github/v61/github/dot -out gen.txt
+§generate -command dot go run github.com/google/go-github/v61/github/dot
+§generate go run github.com/google/go-github/v60/github/dot@latest
+§generate mockgen github.com/google/go-github/v60/github Client
+§generate go run ./local
 
 // A directive inside a comment, a string or a raw string is not a directive:
 // //go:generate go run github.com/google/go-github/v60/github/dot
 var inString = "\n//go:generate go run github.com/google/go-github/v60/github/dot"
 
 var inRaw = ` + "`" + `
-//go:generate go run github.com/google/go-github/v60/github/dot
+§generate go run github.com/google/go-github/v60/github/dot
 ` + "`" + `
 `
 	genTagged     = "//go:build integration\n\npackage main\n\n//go:generate go run github.com/google/go-github/v60/github/dot\n"
@@ -529,6 +529,12 @@ var inRaw = ` + "`" + `
 	// A copy of the library under a nested module keeps its own paths.
 	vendoredGen = "package vendored\n\n//go:generate go run github.com/google/go-github/v60/github/dot\n"
 )
+
+var genOld, genWant = directives(genOldRaw), directives(genWantRaw)
+
+// directives gives a fixture its `//go:generate` lines. They are written §generate in the source because
+// `go generate ./...` reads test files too and would run a directive that starts a line of a raw string.
+func directives(s string) string { return strings.ReplaceAll(s, "§generate", "//go:generate") }
 
 func TestMajorRewritesGenerateAndImportComments(t *testing.T) {
 	forEach(t, func(t *testing.T, st store.Store) {

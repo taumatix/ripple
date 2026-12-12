@@ -207,8 +207,7 @@ kept out of the checksum database. `RIPPLE_GOSUMDB` sets the checksum database (
 `RIPPLE_GOPROXY_TOKEN` (https only, with `RIPPLE_GOPROXY` set to that proxy); only `go mod tidy`, `vendor` and `work sync` get them, never `build` or
 `vet`, and they stay out of go's environment, argv, logs and PRs. Details in [docs/sandbox.md](docs/sandbox.md).
 
-Not covered yet: `go work vendor` for a workspace-level `vendor/` and the remaining directive shapes
-(see [ROADMAP.md](ROADMAP.md)).
+Not covered yet: the remaining directive shapes (see [ROADMAP.md](ROADMAP.md)).
 
 ## Architecture
 

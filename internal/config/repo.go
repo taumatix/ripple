@@ -235,7 +235,7 @@ open-pull-requests-limit: 3        # at most this many ripple PRs open at once
 close-superseded-pull-requests: true  # close ripple's own untouched PR when a newer version gets one (default: true)
 backfill-new-dependencies: true    # a dependency the repo starts using is moved to the newest release already known (default: true)
 updates:
-  - ecosystem: gomod               # gomod, or regex (see README)
+  - ecosystem: gomod               # gomod, github-actions, docker, npm, cargo, pip, helm, bundler, composer, nuget, maven, terraform or regex
     directory: /                   # this directory and everything below it
     cooldown: 7d                   # wait this long after a release (never less than the server minimum)
     schedule:

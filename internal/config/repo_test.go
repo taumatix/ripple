@@ -296,3 +296,13 @@ func TestDependencyDashboardIsOptIn(t *testing.T) {
 		t.Error("a non-boolean value must be an error")
 	}
 }
+
+// The example's comment on `ecosystem` told a reader that only gomod and regex exist, which was
+// true before the other managers shipped. It names every ecosystem the file accepts.
+func TestExampleNamesEveryEcosystem(t *testing.T) {
+	for _, name := range []string{"gomod", "github-actions", "docker", "npm", "cargo", "pip", "helm", "bundler", "composer", "nuget", "maven", "terraform", "regex"} {
+		if !strings.Contains(Example, name) {
+			t.Errorf("the example does not name the %s ecosystem", name)
+		}
+	}
+}

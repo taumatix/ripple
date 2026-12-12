@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 
 ### Fixed
 
+- `ripple config example` said in a comment that the ecosystem is `gomod` or `regex`. It now lists all twelve managers and regex. The README no longer lists `go work vendor` as not covered; it has refreshed a workspace-level `vendor/` since 0.3.0.
 - A repository that starts using a module with a newer major is now offered the update inside its own major too, not only the new major. If it ignores majors it used to get no pull request at all.
 
 ## [0.5.0] - 2026-12-11

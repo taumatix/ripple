@@ -520,3 +520,11 @@ Everything else:
 323. **Maven: the parent moved, the managed versions with it.** Bumping `spring-boot-starter-parent` changes every
     managed dependency version silently (`TestRealtoolMavenParent` shows slf4j-api moving). The PR body should say so,
     and the cooldown check could look at the managed set; today only the one version line is described.
+324. **The live job fails when its runner's GitHub quota is already spent.** On 2026-12-17 (the 11:39 UTC scheduled run) `TestLiveTagCommitOfALightweightAndAnAnnotatedTag`
+    and `TestLiveReleaseOfATagWithAndWithoutOne` failed: GitHub answered the anonymous requests 403 with a reset 36 minutes away, and
+    `internal/platform/github`'s retry policy waits at most 12 minutes (the test comment expects about eight at worst), so it gave
+    up. The runner's address is shared, so the quota is spent by strangers. A re-run of the same commit on 12-18 passed, and
+    the two scheduled runs before it passed, so this is a rate limit and not a regression. `live.yml` says the job is anonymous and
+    that nothing skips, so the fix is a decision: give just the GitHub tests the workflow's own read-only `GITHUB_TOKEN` (5,000 an hour, but then
+    the anonymous path is no longer the one tested), or let a rate limit longer than the wait skip with a visible annotation, or
+    keep it as it is and read a red daily run against that failure message first.

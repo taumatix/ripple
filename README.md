@@ -6,7 +6,7 @@ repositories only.
 
 Documentation: <https://ripple.taumatix.dev>
 
-**Status: v0.5.0.** Go modules by default; a repository can also opt in to GitHub Actions, Docker, npm, Cargo, pip, Helm,
+**Status: v0.5.1.** Go modules by default; a repository can also opt in to GitHub Actions, Docker, npm, Cargo, pip, Helm,
 Bundler, Composer, NuGet, Maven, Terraform and a regex manager. See [ROADMAP.md](ROADMAP.md).
 ripple has not yet opened a pull request on real github.com: everything that needs an App token is tested
 against a stand-in only ([UPSTREAM.md](UPSTREAM.md)).
@@ -32,11 +32,11 @@ on the roadmap as opt-in extras that can never change a plain file's meaning.
 ## Install
 
 ```sh
-go install github.com/taumatix/ripple/cmd/ripple@v0.5.0   # needs git on PATH
-ripple version                                              # prints: ripple v0.5.0
+go install github.com/taumatix/ripple/cmd/ripple@v0.5.1   # needs git on PATH
+ripple version                                              # prints: ripple v0.5.1
 ```
 
-Or build the container from a checkout: `git clone --branch v0.5.0 https://github.com/taumatix/ripple && docker build -t ripple ripple`.
+Or build the container from a checkout: `git clone --branch v0.5.1 https://github.com/taumatix/ripple && docker build -t ripple ripple`.
 Each release also publishes static binaries (linux, macOS and Windows) on its GitHub release page and a
 multi-arch image, `ghcr.io/taumatix/ripple:<version>`. The image's GHCR package is public (checked with v0.4.0); `go install` needs only a tag.
 The binary also needs the `go` toolchain on `PATH` at runtime to verify

@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows Keep a Changelog; versio
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-21
+
 ### Fixed
 
 - `ripple config example` said in a comment that the ecosystem is `gomod` or `regex`. It now lists all twelve managers and regex. The README no longer lists `go work vendor` as not covered; it has refreshed a workspace-level `vendor/` since 0.3.0.
@@ -432,7 +434,8 @@ Behaviour that changes **without** an opt-in, for existing deployments:
 - README section "Known limitations and security model"; ROADMAP entries for an OS sandbox,
   durable per-installation queues, scan bounds, webhook body bounds, per-command tokens and delivery dedupe.
 
-[Unreleased]: https://github.com/taumatix/ripple/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/taumatix/ripple/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/taumatix/ripple/compare/v0.5.0...v0.5.1
 [0.3.0]: https://github.com/taumatix/ripple/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/taumatix/ripple/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/taumatix/ripple/releases/tag/v0.1.0

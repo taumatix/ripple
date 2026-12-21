@@ -528,3 +528,12 @@ Everything else:
     that nothing skips, so the fix is a decision: give just the GitHub tests the workflow's own read-only `GITHUB_TOKEN` (5,000 an hour, but then
     the anonymous path is no longer the one tested), or let a rate limit longer than the wait skip with a visible annotation, or
     keep it as it is and read a red daily run against that failure message first.
+325. **The shared lease test fails when the runner stalls for 400 ms.** On 2026-12-21 the `ci` run for the push of #251 failed once, in the
+    service-backed job: `TestPostgres/lease_exclusion,_renewal_and_takeover` stopped at `storetest/suite.go` with "B took over a renewed
+    lease". The test holds a lease with a 400 ms TTL, renews it three times at 200 ms intervals and then asserts that B cannot
+    acquire it; if the runner pauses for the whole TTL between the last renewal and B's attempt (a garbage collection, a slow Postgres
+    round trip under load), the lease has lapsed by its own rules and B is right to take it. The same suite passed on the PR and on
+    the memory store in the same run, and on a re-run. I have not shown that a stall is what happened, only that the test would fail
+    that way. Give the test a margin that a loaded runner cannot eat (a TTL of seconds, with the check made right after a renewal), or
+    let the store take a clock so the test advances time instead of sleeping, and run the suite with `-count` on the Postgres job to
+    show it is gone.

@@ -58,8 +58,8 @@
   </aside>
   <article class="content">
     <h1>Limits and stability</h1>
-    <nav class="toc" aria-label="On this page"><a href="#known-bugs-in-v050">Known bugs in v0.5.0</a><a href="#not-tested-against-the-real-service">Not tested against the real service</a><a href="#updates-you-might-expect-and-will-not-get">Updates you might expect and will not get</a><a href="#security">Security</a><a href="#versions">Versions</a><a href="#what-it-is-built-against">What it is built against</a></nav>
-    <h2 id="known-bugs-in-v050">Known bugs in v0.5.0</h2>
+    <nav class="toc" aria-label="On this page"><a href="#known-bugs-in-v051">Known bugs in v0.5.1</a><a href="#not-tested-against-the-real-service">Not tested against the real service</a><a href="#updates-you-might-expect-and-will-not-get">Updates you might expect and will not get</a><a href="#security">Security</a><a href="#versions">Versions</a><a href="#what-it-is-built-against">What it is built against</a></nav>
+    <h2 id="known-bugs-in-v051">Known bugs in v0.5.1</h2>
 <p><strong>DynamoDB counts dependents short</strong> when many repositories register the same package for the
 first time at once (36 of 150 on DynamoDB Local). The index itself is complete, but the counter
 shards grow late until <code>ripple dynamodb recount</code> repairs the counts.</p>
@@ -77,7 +77,7 @@ run against a stand-in written from GitHub's documentation.</li>
 CodeCommit.</strong></li>
 </ul>
 <p>Gitea, Forgejo, GitLab, Gerrit and SCM-Manager run against real servers in ripple's CI; each
-host's page under <a href="https://github.com/taumatix/ripple/tree/v0.5.0/docs">docs</a> lists what that
+host's page under <a href="https://github.com/taumatix/ripple/tree/v0.5.1/docs">docs</a> lists what that
 does not cover.</p>
 <p>Try it on a repository where a wrong pull request costs you little.</p>
 <h2 id="updates-you-might-expect-and-will-not-get">Updates you might expect and will not get</h2>

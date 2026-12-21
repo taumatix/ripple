@@ -74,13 +74,13 @@ container with nothing else on it worth reading, and see <a href="/limits/#secur
 <pre><code class="language-sh">go install github.com/taumatix/ripple/cmd/ripple@latest
 ripple version
 </code></pre>
-<p>For v0.5.0 that prints <code>ripple v0.5.0</code>. The module asks for Go 1.27.1; an older <code>go</code> command
+<p>For v0.5.1 that prints <code>ripple v0.5.1</code>. The module asks for Go 1.27.1; an older <code>go</code> command
 downloads it unless <code>GOTOOLCHAIN</code> is <code>local</code>.</p>
 <p>There are two other ways to get the same release:</p>
 <ul>
-<li>the image <code>ghcr.io/taumatix/ripple:v0.5.0</code> (the tag has the <code>v</code>, and there is no <code>latest</code>);</li>
+<li>the image <code>ghcr.io/taumatix/ripple:v0.5.1</code> (the tag has the <code>v</code>, and there is no <code>latest</code>);</li>
 <li>archives for Linux, macOS and Windows with <code>SHA256SUMS</code> on the
-<a href="https://github.com/taumatix/ripple/releases/tag/v0.5.0">release page</a>.</li>
+<a href="https://github.com/taumatix/ripple/releases/tag/v0.5.1">release page</a>.</li>
 </ul>
 <h2 id="create-the-github-app">Create the GitHub App</h2>
 <p>In GitHub, create an App with:</p>
@@ -135,7 +135,7 @@ open the key file or the database.</p>
   -e RIPPLE_GITHUB_APP_ID -e RIPPLE_WEBHOOK_SECRET \
   -e RIPPLE_STORE -e RIPPLE_POSTGRES_DSN \
   -e RIPPLE_GITHUB_KEY_FILE=/secrets/app.pem \
-  ghcr.io/taumatix/ripple:v0.5.0
+  ghcr.io/taumatix/ripple:v0.5.1
 </code></pre>
 <p>The container runs as user 10001, which has to be able to read the key file.</p>
 <p>To try ripple without Postgres, leave out <code>RIPPLE_STORE</code>. State then lives in memory and a

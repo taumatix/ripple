@@ -17,14 +17,14 @@ go install github.com/taumatix/ripple/cmd/ripple@latest
 ripple version
 ```
 
-For v0.5.0 that prints `ripple v0.5.0`. The module asks for Go 1.27.1; an older `go` command
+For v0.5.1 that prints `ripple v0.5.1`. The module asks for Go 1.27.1; an older `go` command
 downloads it unless `GOTOOLCHAIN` is `local`.
 
 There are two other ways to get the same release:
 
-- the image `ghcr.io/taumatix/ripple:v0.5.0` (the tag has the `v`, and there is no `latest`);
+- the image `ghcr.io/taumatix/ripple:v0.5.1` (the tag has the `v`, and there is no `latest`);
 - archives for Linux, macOS and Windows with `SHA256SUMS` on the
-  [release page](https://github.com/taumatix/ripple/releases/tag/v0.5.0).
+  [release page](https://github.com/taumatix/ripple/releases/tag/v0.5.1).
 
 ## Create the GitHub App
 
@@ -71,7 +71,7 @@ docker run -p 8080:8080 \
   -e RIPPLE_GITHUB_APP_ID -e RIPPLE_WEBHOOK_SECRET \
   -e RIPPLE_STORE -e RIPPLE_POSTGRES_DSN \
   -e RIPPLE_GITHUB_KEY_FILE=/secrets/app.pem \
-  ghcr.io/taumatix/ripple:v0.5.0
+  ghcr.io/taumatix/ripple:v0.5.1
 ```
 
 The container runs as user 10001, which has to be able to read the key file.

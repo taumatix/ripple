@@ -1,4 +1,4 @@
-## Known bugs in v0.5.0
+## Known bugs in v0.5.1
 
 **DynamoDB counts dependents short** when many repositories register the same package for the
 first time at once (36 of 150 on DynamoDB Local). The index itself is complete, but the counter
@@ -20,7 +20,7 @@ nothing.
   CodeCommit.**
 
 Gitea, Forgejo, GitLab, Gerrit and SCM-Manager run against real servers in ripple's CI; each
-host's page under [docs](https://github.com/taumatix/ripple/tree/v0.5.0/docs) lists what that
+host's page under [docs](https://github.com/taumatix/ripple/tree/v0.5.1/docs) lists what that
 does not cover.
 
 Try it on a repository where a wrong pull request costs you little.
